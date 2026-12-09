@@ -1,0 +1,262 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+imports:
+  - universal_brain.transforms  # MarkTestStimuli, PretrainSpans
+  - neuraltrain.pretrain.device_patching  # FsLRPatches
+  - neuralfetch.studies.hebart2023things
+  - neuralfetch.studies.chang2019bold5000
+  - neuralfetch.studies.dimartino2014autism
+  - neuralfetch.studies.li2022petit
+  - neuralfetch.studies.poldrack2016phenome
+
+.study: &study
+  path: !cluster DATADIR
+  query: null
+  timelines: {}
+  infra: {backend: Cached, folder: !cluster CACHEDIR, mode: retry}  # recompute failed entries
+.text: &text
+  ensure_text: {name: EnsureTexts}
+  add_sentence:
+    name: AddSentenceToWords
+    max_unmatched_ratio: 0.1
+    override_sentences: true
+.fmri_only: &fmri_only  # no stimulus features
+  name: QueryEvents
+  query: type == 'Fmri'
+.fmri_only_after: &fmri_only_after  # test windows kept for the spans
+  name: QueryEvents
+  query: type in ['Fmri', 'TestWindow']
+.split: &split  # 95/5 by recording
+  name: SplitEvents
+  split_by: timeline
+  event_types: [Fmri]
+  ratios: {train: 0.95, val: 0.05}
+  infra: {backend: Cached, folder: !cluster CACHEDIR, mode: retry}
+.holdout: &holdout
+  device: fmri
+  windows: true
+  offset: 5.0  # the extractor's
+  holdout_valid: true
+.spans: &spans  # outside the held-out windows
+  name: PretrainSpans
+  event_type: Fmri
+  min_duration: 16.0  # one window
+  type_column: pretrain_device
+.as_fslr: &as_fslr  # HCP-YA's CIFTI 91k labels as fMRIPrep's: one extractor space
+  name: CreateColumn
+  column: space
+  query_row: type == 'Fmri'
+  query_value: fsLR
+  on_column_exists: ignore
+
+device:  # launch.py's, not a config field
+  trigger_query: type == 'PretrainSpan'
+  subset_weights: {base: 4.31, extended: 7.34}  # train hours ** 0.25
+  segment: {duration: 16.0, stride: 16.0}  # as fNIRS: haemodynamic responses
+  tokenizer:
+    =replace=: true
+    extractor: !preset  # 1 Hz: 8 tokens per patch and window
+      id: fmri_fs5_1hz
+      # CIFTI 91k: 59,412 cortical grayordinates (no medial wall), then 31,870 subcortical
+      projection:
+        =replace=: true
+        name: CiftiProjector
+        selected_rois: [cortex, subcortical]
+        standard_order: true  # HCP's voxel order (fMRIPrep 20.2 files: another one)
+      query: space == 'fsLR'
+      offset: 5.0  # s, hemodynamic lag
+      allow_missing: true  # other devices' windows
+      infra:
+        folder: !cluster CACHEDIR  # not the preset's projection
+        keep_in_ram: false
+        mode: cached
+        slurm_partition: !cluster CPU_PARTITION
+        slurm_qos: !cluster CPU_QOS
+        slurm_account: !cluster SLURM_ACCOUNT
+    patchifiers:
+      space:  # fs_LR 32k, MNI centroids (meters)
+        name: FsLRPatches
+        dim: 1
+        grid: glasser  # HCP-MMP1.0's 360 areas
+        hemi: both
+        subcortex: true  # after the cortical patches
+        num_sampled_patches: 128  # of 407: 128 x 8 tokens, as M/EEG's 64 x 16
+        # pos_embed: positional_embeddings.space of defaults.yaml
+      time:
+        name: NonOverlapping
+        dim: -1
+        patch_size: 2  # 2 s, as fNIRS
+      # pos_embed: positional_embeddings of defaults.yaml
+    target_normalization: true
+    mask_zero_targets: true  # padding: Glasser areas, medial wall, missing subcortex
+    regressed_target_stats: [mean, log_std]
+    regressed_target_stats_weight: 2.0
+    loss: {name: MSELoss}
+    input_proj: {name: PatchLayers, dim: space, rank: 64, shared_stage: second}  # each patch read by its own map
+    output_proj: {name: PatchLayers, dim: space}
+    metrics: [{name: OnlinePearsonCorr, log_name: pearson, dim: 0}]
+  patches:  # launch.py --fmri-patches, on the tokenizer above (glasser+subcortex)
+    glasser:  # the cortex only
+      extractor: &cortex
+        projection: {=replace=: true, name: CiftiProjector, selected_rois: [cortex]}
+      patchifiers:
+        space: {subcortex: =delete=}
+    fslr:  # fs_LR 32k triangles, the cortex only
+      extractor: *cortex
+      patchifiers:  # icosahedron edges cut in 3: 180 patches per hemisphere
+        space: {grid: fsLR_f3, subcortex: =delete=}
+    fslr+subcortex:
+      patchifiers:
+        space: {grid: fsLR_f3}
+
+datasets:
+  # base: the studies with stimuli; extended: + the studies without (StudyForrest: its movie
+  # is not on disk). NeuralBench's primary datasets (each task's own) stay out of both: NSD,
+  # Lebel, BOLD Moments, HCP-YA rest and task, ADNI, ADHD-200, ABIDE I, Sachs, IBC and NOD
+  base:
+    studies:
+      mario:  # gameplay videos
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: Bellec2024Mario}
+            select_fmri:
+              name: QueryEvents
+              query: type != 'Fmri' or (space == 'fsLR')
+            # the videos only (not the button presses and game events)
+            select_events: {name: QueryEvents, query: "type in ['Fmri', 'Video']"}
+          - !neuralbench_holdout {<<: *holdout, name: Bellec2024Mario}
+          - split: *split
+            pretrain_spans: *spans
+      shinobi:  # gameplay videos
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: Bellec2024Shinobi}
+            select_fmri:
+              name: QueryEvents
+              query: type != 'Fmri' or (space == 'fsLR')
+            # the videos only (not the button presses and game events)
+            select_events: {name: QueryEvents, query: "type in ['Fmri', 'Video']"}
+          - !neuralbench_holdout {<<: *holdout, name: Bellec2024Shinobi}
+          - split: *split
+            pretrain_spans: *spans
+      lpp:  # Le Petit Prince: speech (English, French, Chinese)
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: Li2022Petit}
+            # fMRIPrep 24.1.1's CIFTI, the only fs_LR tree
+            select_fmri:
+              name: QueryEvents
+              query: type != 'Fmri' or (space == 'fsLR')
+          - *text
+          - !neuralbench_holdout {<<: *holdout, name: Li2022Petit}
+          - add_aligned_texts: {name: AddAlignedTexts, drop_words: true}
+            split: *split
+            pretrain_spans: *spans
+      shen:  # Deep Image Reconstruction: images
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: Shen2019Deep}
+            select_fmri:
+              name: QueryEvents
+              query: type != 'Fmri' or (space == 'fsLR')
+          - !neuralbench_holdout {<<: *holdout, name: Shen2019Deep}
+          - split: *split
+            pretrain_spans: *spans
+      wen:  # videos
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: Wen2018Neural}
+            select_fmri:
+              name: QueryEvents
+              query: type != 'Fmri' or (space == 'fsLR')
+          - !neuralbench_holdout {<<: *holdout, name: Wen2018Neural}
+          - split: *split
+            pretrain_spans: *spans
+      bold5000:  # images
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: Chang2019Bold5000}
+            # fMRIPrep's CIFTI (every run; DeepPrep's covers a few)
+            select_fmri:
+              name: QueryEvents
+              query: >-
+                type != 'Fmri' or (space == 'fsLR' and
+                derivatives_folder == 'derivatives/fmriprep')
+          - !neuralbench_holdout {<<: *holdout, name: Chang2019Bold5000}
+          - split: *split
+            pretrain_spans: *spans
+      cneuromod_things:  # images
+        name: Chain
+        steps: !merge
+          - study: !study {<<: *study, name: StLaurent2025Cneuromod}
+            # fMRIPrep 24.1.1's CIFTI (the release has its own fs_LR tree too)
+            select_fmri:
+              name: QueryEvents
+              query: >-
+                type != 'Fmri' or (space == 'fsLR' and
+                derivatives_folder == 'derivatives/fmriprep-24.1.1')
+            # the images only (not the key presses)
+            select_events: {name: QueryEvents, query: "type in ['Fmri', 'Image']"}
+          - !neuralbench_holdout {<<: *holdout, name: StLaurent2025Cneuromod}
+          - split: *split
+            pretrain_spans: *spans
+  extended:
+    studies: !merge
+      # no ABIDE II: AIDC does not clear it for training, and it rescans ABIDE I participants
+      # OpenNeuro datasets with NeuralBench-fMRI data, from their own study class so that
+      # their test participants are held out (the task's spaces see every event), then
+      # fMRIPrep 24.1.1's CIFTI
+      - studyforrest:  # Ds000113
+          name: Chain
+          steps: !merge
+            - study: !study {<<: *study, name: Hanke2016StudyForrest}
+            - !neuralbench_holdout {<<: *holdout, name: Hanke2016StudyForrest}
+            - select_fmri: &fmriprep_cifti
+                name: QueryEvents
+                query: >-
+                  type != 'Fmri' or (space == 'fsLR' and
+                  derivatives_folder == 'derivatives/fmriprep-24.1.1')
+              fmri_only: *fmri_only_after
+              split: *split
+              pretrain_spans: *spans
+        tcp:  # Ds005237
+          name: Chain
+          steps: !merge
+            - study: !study {<<: *study, name: Chopra2024Transdiagnostic}
+            - !neuralbench_holdout {<<: *holdout, name: Chopra2024Transdiagnostic}
+            - select_fmri: *fmriprep_cifti
+              fmri_only: *fmri_only_after
+              split: *split
+              pretrain_spans: *spans
+        ucla_cnp:  # Ds000030
+          name: Chain
+          steps: !merge
+            - study: !study {<<: *study, name: Poldrack2016Phenome}
+            - !neuralbench_holdout {<<: *holdout, name: Poldrack2016Phenome}
+            - select_fmri: *fmriprep_cifti
+              fmri_only: *fmri_only_after
+              split: *split
+              pretrain_spans: *spans
+      # OpenNeuro fMRIPrep trees on fs_LR: fMRIPrep's CIFTI, else resampled fsaverage
+      - !openneuro_fmri_studies
+        fslr: true
+        study:
+          <<: *study
+          path: !cluster OPENNEURO_FMRI_DIR
+          timelines: {infra: {folder: !cluster CACHEDIR}}  # outside the shared studies folder
+        steps:
+          fmri_only: *fmri_only
+          split: *split
+          pretrain_spans: *spans
+        # not Ds004496 NOD, Ds004488 HAD, Ds005752 NIMH RV (NeuralBench participants), Ds004044
+        # (motor_execution), Ds001506, Ds003643 (in base), Ds000030, Ds000113, Ds005237 (above)
+        names: [Ds000003, Ds000140, Ds000158, Ds000201, Ds002766, Ds002843, Ds003346, Ds003481,
+                 Ds003688, Ds003701, Ds003798, Ds003823, Ds004024, Ds004169, Ds004285, Ds004299,
+                 Ds004466, Ds004544, Ds004636, Ds004711, Ds004856, Ds004884, Ds004965, Ds005016,
+                 Ds005026, Ds005123, Ds005127, Ds005191, Ds005256, Ds005270, Ds005405, Ds005449,
+                 Ds005713, Ds005747, Ds005896, Ds005901, Ds005947, Ds006131, Ds006148, Ds006576,
+                 Ds007286, Ds007393, Ds007474, Ds007522, Ds007694, Ds007857]

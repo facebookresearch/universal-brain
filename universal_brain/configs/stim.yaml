@@ -1,0 +1,63 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+.extractor_infra: &extractor_infra
+  slurm_partition: !cluster EXTRACTOR_PARTITION
+  slurm_constraint: null
+  slurm_qos: !cluster EXTRACTOR_QOS
+  slurm_account: !cluster SLURM_ACCOUNT
+  keep_in_ram: false  # as the neuro extractors: loader workers would copy it
+.text: &text !preset
+  id: text_llama32_3b
+  allow_missing: true
+  frequency: 20.0
+  infra:
+    <<: *extractor_infra
+    slurm_setup: ["export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True"]
+.audio: &audio !preset
+  id: audio_w2vbert_20hz
+  event_types: [Audio, Video]
+  allow_missing: true
+  infra:
+    <<: *extractor_infra
+    folder: !cluster CACHEDIR
+.image: &image !preset
+  id: image_dinov2_large
+  event_types: [Image, Video]
+  frequency: 20.0
+  allow_missing: true
+  infra:
+    <<: *extractor_infra
+    folder: !cluster CACHEDIR
+    min_samples_per_job: 4  # long videos: spread over GPUs
+    max_jobs: 64
+.tokenizer: &tokenizer  # one token per time bin, on the neuro clock
+  patchifiers:
+    time:  # pos_embed: positional_embeddings.time of defaults.yaml
+      name: NonOverlapping
+      dim: -1
+      num_patches: all
+  target_normalization: true
+  loss: {name: MSELoss}
+  metrics: [{name: OnlinePearsonCorr, log_name: pearson, dim: 0}]
+
+tokenizers:
+  fused:  # zeros for an absent extractor
+    stim:
+      <<: *tokenizer
+      extractor:
+        name: AggregatedExtractor
+        extractors: [*text, *audio, *image]
+        allow_missing: true
+        extractor_aggregation: cat
+  separate:
+    text: {<<: *tokenizer, extractor: *text}
+    audio: {<<: *tokenizer, extractor: *audio}
+    image: {<<: *tokenizer, extractor: *image}
+decoder:  # --stim-decoder separate only
+  depth: 1
+callbacks:
+  - {name: StimulusDropout, max_repeats: 33}

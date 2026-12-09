@@ -1,0 +1,16 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+group: wsd
+overrides:
+  n_epochs: 150
+  patience: null
+  infra.timeout_min: 10050
+  optim.scheduler: {=replace=: true, name: WarmupStableDecay, warmup_steps: 9000, div_factor: 20.0}
+  callbacks.EpochCheckpoint: {every_n_epochs: 10, weights_only: false}
+  callbacks.StepCheckpoint: {every_n_steps: 1500}
+runs:
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended, size: large, stim: fused}

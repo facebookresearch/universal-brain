@@ -1,0 +1,27 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+group: ablations
+# reference (5 devices, extended corpus, stimulus): the scaling grid's base run
+overrides:
+  patience: null
+  infra.timeout_min: 10050
+  callbacks.StepCheckpoint: {every_n_steps: 1500}
+runs:
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended}
+  # a fifth of the joint runs' 1024 windows per step: each device's share there
+  - devices: [eeg]
+    dataset: extended
+    stim: fused
+    overrides: &fifth
+      infra.gpus_per_node: 4
+      infra.mem_gb: 960
+      data.batch_size: 51
+      data.sampling.train_samples: 612000
+  - {devices: [meg], dataset: extended, stim: fused, overrides: *fifth}
+  - {devices: [ieeg], dataset: extended, stim: fused, overrides: *fifth}
+  - {devices: [fmri], dataset: extended, stim: fused, overrides: *fifth}
+  - {devices: [fnirs], dataset: extended, stim: fused, overrides: *fifth}
