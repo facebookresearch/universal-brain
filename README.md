@@ -28,44 +28,25 @@
 
 ## Highlights
 
-- **One model, five devices.** A single transformer reads EEG, MEG, intracranial EEG, fMRI and
-  fNIRS, each device through its own input layer, in one shared frame of space (MNI positions)
-  and time (seconds).
-- **Pretrained on more than 100k hours** of recordings from more than 35,000 individuals, by
-  reconstructing masked brain signals and predicting what the person was perceiving (text,
-  speech and sounds, images and videos).
-- **First on every device.** On [NeuralBench](https://github.com/facebookresearch/neuroai/tree/main/neuralbench-repo)'s
-  74 cognitive, physiological and clinical tasks, against 60 foundation and task-specific
-  models, it obtains the highest overall score on each of the five device benchmarks, and is in
-  the top three on 73% of the 132 scored task–device pairs.
-- **Scales.** Its performance grows with model size and pretraining compute on all five devices,
-  with a validation loss that follows a scaling law.
-
-This repository, `universal-brain` (the code and weights of Universal Brain Model), holds
-the code to load the released encoder and embed recordings; the
-NeuralBench models of its encoders; and the pretraining recipe of the paper, with its
-launcher.
+- **One model, five devices:** EEG, MEG, intracranial EEG, fMRI and fNIRS, each read through its own input layer.
+- **Pretrained on 113k hours** of recordings, by reconstructing masked brain signals and predicting the stimuli (text, speech, images, video).
+- **First on every device** of [NeuralBench](https://facebookresearch.github.io/neuroai/stable/neuralbench) (74 tasks, 60 models), with a performance that scales with model size and compute.
 
 ## Model
 
-| Model | Encoder | Parameters: encoder (with the input layers) | Pretraining | Weights |
-|:--|:--|--:|:--|:--|
-| **Universal Brain Model Large** | coming soon | coming soon | coming soon | coming soon |
-| Universal Brain Model Base | 12 layers, width 768 | 85M (130M) | 90,000 steps, one-cycle: the paper's scaling grid | [🤗 facebook/universal-brain-base](https://huggingface.co/facebook/universal-brain-base) |
-| Universal Brain Model Small | 12 layers, width 384 | 21M (66M) | as Base | [🤗 facebook/universal-brain-small](https://huggingface.co/facebook/universal-brain-small) |
-| Universal Brain Model Tiny | 12 layers, width 192 | 5.3M (50M) | as Base | [🤗 facebook/universal-brain-tiny](https://huggingface.co/facebook/universal-brain-tiny) |
-| Universal Brain Model XTiny | 6 layers, width 128 | 1.6M (46M) | as Base | [🤗 facebook/universal-brain-xtiny](https://huggingface.co/facebook/universal-brain-xtiny) |
+| Model | Encoder | # Parameters | # Parameters + Input Proj |
+|:--|:--|--:|--:|
+| [🤗 universal-brain-xtiny](https://huggingface.co/facebook/universal-brain-xtiny) | 6 layers, width 128 | **1.6M** | 46M |
+| [🤗 universal-brain-tiny](https://huggingface.co/facebook/universal-brain-tiny) | 12 layers, width 192 | **5.3M** | 50M |
+| [🤗 universal-brain-small](https://huggingface.co/facebook/universal-brain-small) | 12 layers, width 384 | **21M** | 66M |
+| [🤗 universal-brain-base](https://huggingface.co/facebook/universal-brain-base) | 12 layers, width 768 | **85M** | 130M |
+| universal-brain-large (coming soon) | 24 layers, width 1024 | **308M** | 354M |
 
-Every size reads EEG, MEG, iEEG, fMRI and fNIRS, each through its own input layer (fMRI's has
-44M parameters at every size), and was pretrained on the same data with the stimulus targets.
-The weights are released under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)
-(non-commercial use).
+> **Note:** the released checkpoints (v0.1) were trained on a subset of the pretraining studies. Updated checkpoints and the large model are coming soon.
 
 ## Tutorials
 
-Notebooks that run on a CPU in a few minutes: `load_processor` prepares the recordings as
-in pretraining, the frozen encoder of Universal Brain Model Tiny embeds them, and a linear decoder
-reads its tokens.
+Notebooks that run on a CPU in a few minutes, with Universal Brain Model Tiny:
 
 | Notebook | Task | Data | |
 |:--|:--|:--|:--|
@@ -77,84 +58,46 @@ reads its tokens.
 
 ## Installation
 
-`universal-brain` needs Python 3.12 or later and builds on the
-[neuroai](https://github.com/facebookresearch/neuroai) packages (NeuralSet, NeuralTrain,
-NeuralFetch and NeuralBench), version 0.5.0, their December 2026 release (NeuralTrain with
-`neuraltrain.pretrain`).
-
 ```bash
 pip install git+https://github.com/facebookresearch/universal-brain
 ```
 
-or, to change the code:
-
-```bash
-git clone https://github.com/facebookresearch/universal-brain
-cd universal-brain
-pip install -e ".[dev]"
-```
-
-The weights download from the [Hugging Face Hub](https://huggingface.co/facebook/universal-brain-base) on first use, with no login.
+Python 3.12 or later; this installs the [neuroai](https://github.com/facebookresearch/neuroai) packages 0.5.0, and the weights download from the [Hugging Face Hub](https://huggingface.co/facebook/universal-brain-base) on first use, with no login.
+To change the code: `pip install -e ".[dev]"` in a clone, then `pytest universal_brain`.
 
 ## Embed brain recordings
 
-`load_encoder` returns the encoder of one device, on CPU and in evaluation mode (move it
-with `.to("cuda")`). It outputs one 768-dimensional token (Base, the default) per channel and time patch, which
-you can average, or pool with a trained attention layer, for a decoder.
-
 ```python
+import mne
 import torch
 
-from universal_brain import load_encoder
+from universal_brain import load_encoder, load_processor
 
-encoder = load_encoder(device="eeg")
-x = torch.randn(2, 64, 1600)  # (batch, channels, samples): 8 s at 200 Hz, preprocessed as below
-positions = 0.08 * torch.randn(2, 64, 3)  # (batch, channels, 3): positions in MNI305, metres
+path = mne.datasets.sample.data_path() / "MEG" / "sample" / "sample_audvis_raw.fif"
+processor = load_processor(device="eeg")
+encoder = load_encoder(device="eeg")  # Base, the default
+
+inputs = processor(path, starts=[0, 8, 16], duration=8)  # three 8-s windows
 with torch.no_grad():
-    tokens = encoder(x, channel_positions=positions)  # (batch, 64 channels x 16 patches, 768)
+    tokens = encoder(**inputs)  # (3 windows, 60 channels x 16 patches, 768)
 embedding = tokens.mean(dim=1)  # one vector per window, e.g. for a linear probe
-
-fmri_encoder = load_encoder(device="fmri")
-bold = torch.randn(2, 91282, 16)  # (batch, grayordinates, samples): 16 s at 1 Hz
-with torch.no_grad():
-    fmri_tokens = fmri_encoder(bold)  # (batch, 407 parcels x 8 patches, 768)
 ```
 
-The same applies to `device="meg"`, `"ieeg"` and `"fnirs"`, with the channel descriptions
-below. For iEEG and fNIRS, `channel_positions` can hold the 3D positions alone (iEEG: metres
-× 4.348, as `load_processor` gives them); regions and types, where known, go in
-`channel_regions` and `channel_types`.
-`load_encoder(device=..., representation="registers")` returns the 4 register tokens
-instead, and `load_encoder("hf://facebook/universal-brain-base", device=...)` a smaller size
-(tokens of its width: 768 for Base).
-
-`load_processor` prepares these inputs from a recording (a file MNE reads, an `mne.io.Raw`,
-or for fMRI a CIFTI dtseries in fs_LR), preprocessed and described as in pretraining:
-
-```python
-from universal_brain import load_processor
-
-processor = load_processor(device="meg")
-inputs = processor("sample_audvis_raw.fif", starts=[10.0, 20.0], duration=8.0)  # s
-with torch.no_grad():
-    tokens = load_encoder(device="meg")(**inputs)  # inputs: x, channel_positions
-```
+`device` is `"eeg"`, `"meg"`, `"ieeg"`, `"fnirs"` or `"fmri"`; `load_encoder("hf://facebook/universal-brain-small@v0.1", device=...)` loads another size at a pinned version.
 
 <details>
-<summary><b>Expected inputs</b>: the preprocessing of each device</summary>
+<summary><b>Expected inputs</b>: to pass tensors without <code>load_processor</code></summary>
 
 <br>
 
-Signals must be preprocessed as in pretraining, which `load_processor` does: it runs the
-NeuralSet extractors of the model's `config.json`
-(`brain_model_config.tokenizers.<device>`), summarized here.
+`x` (windows, channels, samples) and, except for fMRI, `channel_positions`; for iEEG and fNIRS, regions and types, where known, go in `channel_regions` and `channel_types`.
 
 | Device | Sampling | Filters | Scaling | Window | One token | Channel description |
 |:--|:--|:--|:--|:--|:--|:--|
 | EEG | 200 Hz | band-pass 0.1–75 Hz, notch 50 and 60 Hz | robust scaling per channel, clipped at ±20 | 8 s | 0.5 s of a channel | 3D position in MNI305, metres |
 | MEG (magnetometers, gradiometers) | 200 Hz | as EEG | as EEG | 8 s | 0.5 s of a sensor | MNI305 position (3), direction (3), one-hot magnetometer / gradiometer (2) |
 | iEEG (sEEG, ECoG, DBS) | 500 Hz | band-pass 0.1–200 Hz, notch 50 and 60 Hz | as EEG | 8 s | 0.5 s of a contact | 3D position in the head frame, metres × 4.348; region and type optional |
-| fMRI | 1 Hz | detrended | z-scored per grayordinate | 16 s, from 5 s after the stimulus window | 2 s of a Glasser parcel (or subcortical structure) | none: the 91,282 fs_LR 32k CIFTI grayordinates, in standard order |
+| fMRI | 1 Hz | detrended | z-scored per grayordinate | 16 s, from 5 s after the stimulus window | 2 s of a Glasser parcel (or subcortical structure) | the 91k fs_LR CIFTI grayordinates, in standard order |
 | fNIRS (each pair's HbO and HbR as consecutive channels) | 5 Hz | band-pass 0.01–0.5 Hz | robust scaling, clipped at ±5 | 16 s, from 5 s after the stimulus window | 2 s of a source–detector pair | MNI305 position of the pair's midpoint, metres; region and type optional; pairs closer than 15 mm dropped |
 | Stimulus | 20 Hz | – | – | the brain window's | 50 ms | 5,120 features: Llama-3.2-3B (3,072), w2v-BERT 2.0 (1,024), DINOv2-large (1,024) |
 
@@ -162,64 +105,23 @@ NeuralSet extractors of the model's `config.json`
 
 ## Evaluate on NeuralBench
 
-NeuralBench ships the `universal_brain_<device>` models (`pip install neuralbench`, no need
-for this package):
-
 ```bash
+pip install neuralbench
 neuralbench eeg lite -m universal_brain_eeg -w frozen_no-agg_attentive lpft_no-agg_attentive
-neuralbench fmri all -m universal_brain_fmri -w frozen_no-agg_attentive lpft_no-agg_attentive
 ```
 
-They evaluate the released weights; `--checkpoint` names others: a revision
-(`hf://facebook/universal-brain-base@<revision>`), a smaller size
-(`hf://facebook/universal-brain-small`) or a local copy of the model, a
-training run (its folder or a `.ckpt` file), or `none` for the same architecture with
-random weights. NeuralBench caches results by the checkpoint's name, not its weights: pin a
-revision to compare results across releases.
+`--checkpoint hf://facebook/universal-brain-small` selects another size.
 
 ## Pretraining
 
-The pretraining configs are in [`universal_brain/configs/`](universal_brain/configs):
-
-| File | Content |
-|:--|:--|
-| `defaults.yaml` | what every run shares: model, masking, optimization, positional embeddings |
-| `eeg.yaml`, `meg.yaml`, `ieeg.yaml`, `fmri.yaml`, `fnirs.yaml` | each device's preprocessing, tokenizer and datasets (`base`: the studies with stimuli; `extended`: all of them) |
-| `stim.yaml` | the stimulus targets: text, audio and image features |
-| `model_sizes.yaml` | `xtiny` to `huge` |
-| `grids/` | the runs of the paper: `scaling` (the smaller released sizes), `ablations`, and `wsd` (the Large) |
-
-[`universal_brain/launch.py`](universal_brain/launch.py) combines them into one run on any set
-of devices, and submits it to Slurm:
+The configs in [`universal_brain/configs/`](universal_brain/configs) list the datasets of the released checkpoints, and [`universal_brain/launch.py`](universal_brain/launch.py) runs them on Slurm:
 
 ```bash
 python -m universal_brain.launch --devices eeg meg --size base --print  # show the config
-python -m universal_brain.launch --devices eeg meg ieeg fmri fnirs --dataset extended \
-    --size large --stim fused
-python -m universal_brain.launch --grid scaling
-python -m universal_brain.launch --devices fnirs data.batch_size=16  # KEY=VALUE overrides
+python -m universal_brain.launch --grid scaling  # the released sizes
 ```
 
-The released model is the run of the `wsd` grid (a warmup-stable-decay schedule), continued
-from its step-360,000 checkpoint with 36,000 steps of decay (396,000 steps in all; the launcher
-counts training in passes of 3,000 steps, hence the checkpoint's file name and the flag's 12):
-
-```bash
-python -m universal_brain.launch --grid wsd
-python -m universal_brain.launch --grid wsd \
-    --cooldown <run folder>/epochs/epoch=119.ckpt --cooldown-epochs 12
-```
-
-When the trainings end, the launcher evaluates them on each device's NeuralBench Lite suite
-(`--no-neuralbench` to skip; `--evaluate` to submit the evaluations of trained runs).
-
-**Data.** Each pretraining dataset is read by a NeuralSet study class, which the public datasets
-have in [NeuralFetch](https://github.com/facebookresearch/neuroai/tree/main/neuralfetch-repo)
-(with their download). The configs list the datasets of the released checkpoints (version
-0.1); a dataset whose study class is not installed is skipped with a warning, so a run uses
-the datasets you have. Before pretraining, the test data of NeuralBench's primary datasets are removed from
-every study: the test stimuli of each validated task's primary dataset, its test and validation participants,
-and the same participants' recordings in other studies ([`universal_brain/neuralbench_holdout.py`](universal_brain/neuralbench_holdout.py)).
+A dataset whose study class is not installed is skipped (the public ones come with [NeuralFetch](https://github.com/facebookresearch/neuroai/tree/main/neuralfetch-repo)), and NeuralBench's test data are held out of pretraining.
 
 <details>
 <summary><b>Settings</b>: folders, Slurm and W&B</summary>
@@ -240,24 +142,6 @@ Folders and Slurm placement come from environment variables
 | `WANDB_HOST`, `WANDB_ENTITY` | W&B's | logging |
 
 </details>
-
-## Repository layout
-
-```
-universal_brain/
-├── checkpoints.py           # load_encoder (neuraltrain.pretrain.encoder)
-├── processor.py             # load_processor: the encoder's inputs from a recording
-├── launch.py                # pretraining runs and grids from configs/
-├── configs/                 # pretraining configs (YAML)
-├── config_utils.py          # YAML loader and tags, folders and Slurm settings
-├── yaml_tags.py             # study tags of the configs
-├── neuralbench_holdout.py   # NeuralBench test data removed from pretraining
-└── transforms.py            # event transforms of the configs
-tutorials/                   # tutorial notebooks
-assets/                      # the figure at the top of this README
-```
-
-The tests sit beside the modules (`pytest universal_brain`).
 
 ## Citation
 
@@ -283,6 +167,4 @@ If you use Universal Brain Model, its code or its weights, please cite:
 
 ## License
 
-The code is released under the [MIT license](LICENSE), and the weights of the four released sizes under
-the [CC BY-NC 4.0 license](https://creativecommons.org/licenses/by-nc/4.0/) (see each
-[model page](https://huggingface.co/facebook/universal-brain-base)).
+Code: [MIT](LICENSE). Weights: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) (non-commercial use).
