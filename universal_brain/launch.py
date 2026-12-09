@@ -237,6 +237,12 @@ def build_config(
         raise ValueError(f"fmri_patches={fmri_patches!r} needs fmri among the devices")
     if not stim and stim_frequency is not None:
         raise ValueError("stim_frequency needs stim")
+    if stim_frequency is not None and (
+        isinstance(stim_frequency, bool)
+        or not math.isfinite(stim_frequency)
+        or stim_frequency <= 0
+    ):
+        raise ValueError("stim_frequency must be a positive finite number")
     sizes = model_sizes()
     if size not in sizes:
         raise ValueError(f"size must be one of {tuple(sizes)}, got {size!r}")
@@ -316,7 +322,8 @@ def build_config(
     for tokenizer in [*device_tokenizers, *extra]:
         share_positional_embeddings(tokenizer, positional)
     if stim:
-        stim_frequency = stim_frequency or DEFAULT_STIM_FREQUENCY
+        if stim_frequency is None:
+            stim_frequency = DEFAULT_STIM_FREQUENCY
         for tokenizer in stim_tokenizers.values():
             extractor = tokenizer["extractor"]
             for item in extractor.get("extractors", [extractor]):

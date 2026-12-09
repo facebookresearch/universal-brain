@@ -411,6 +411,15 @@ def test_stim_frequency_and_decoder() -> None:
         launch.build_config(["meg"], stim_frequency=20.0)
 
 
+@pytest.mark.parametrize(
+    "frequency",
+    [0.0, -1.0, float("nan"), float("inf"), float("-inf"), True, False],
+)
+def test_stim_frequency_must_be_positive_finite(frequency: float) -> None:
+    with pytest.raises(ValueError, match="positive finite number"):
+        launch.build_config(["meg"], stim="fused", stim_frequency=frequency)
+
+
 def test_highgamma() -> None:
     plain = launch.build_config(["ieeg"], stim="fused", size="xtiny")
     config = launch.build_config(["ieeg"], stim="fused", size="xtiny", highgamma=True)
