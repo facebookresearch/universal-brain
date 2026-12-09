@@ -4,7 +4,7 @@
 
 ### One foundation model for EEG, MEG, iEEG, fMRI and fNIRS
 
-[![Paper](https://img.shields.io/badge/Paper-PDF-b31b1b?style=flat-square)](paper/universal_brain_model.pdf)
+[![Paper](https://img.shields.io/badge/Paper-PDF-b31b1b?style=flat-square)](https://github.com/facebookresearch/universal-brain/blob/main/paper/universal_brain_model.pdf)
 [![Demo](https://img.shields.io/badge/Demo-aidemos.atmeta.com-1f6feb?style=flat-square)](https://aidemos.atmeta.com/universal-brain/)
 [![Weights](https://img.shields.io/badge/%F0%9F%A4%97_Weights-Hugging_Face-ffcc4d?style=flat-square)](https://huggingface.co/facebook/universal-brain-base)
 [![NeuralBench](https://img.shields.io/badge/Benchmark-NeuralBench-24292f?style=flat-square)](https://github.com/facebookresearch/neuroai/tree/main/neuralbench-repo)
@@ -12,15 +12,15 @@
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-3776ab?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-ee4c2c?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
-[![Code: MIT](https://img.shields.io/badge/Code-MIT-2ea44f?style=flat-square)](LICENSE)
+[![Code: MIT](https://img.shields.io/badge/Code-MIT-2ea44f?style=flat-square)](https://github.com/facebookresearch/universal-brain/blob/main/LICENSE)
 [![Weights: CC BY-NC 4.0](https://img.shields.io/badge/Weights-CC_BY--NC_4.0-lightgrey?style=flat-square)](https://creativecommons.org/licenses/by-nc/4.0/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&style=flat-square)](https://github.com/astral-sh/ruff)
 
-<img src="assets/hero_paper.webp" alt="Universal Brain Model: one model for EEG, MEG, iEEG, fMRI and fNIRS, ranked first on each device's NeuralBench" width="100%">
+<img src="https://raw.githubusercontent.com/facebookresearch/universal-brain/main/assets/hero_paper.webp" alt="Universal Brain Model: one model for EEG, MEG, iEEG, fMRI and fNIRS, ranked first on each device's NeuralBench" width="100%">
 
 <sub>One model for every device: recordings of the human brain from EEG, MEG, iEEG, fMRI and fNIRS (pretraining hours per device) are cut into tokens that one model reads, then adapted to the 74 tasks of NeuralBench, grouped by domain. <b>Benchmark:</b> mean over each device's tasks of each model's score relative to the best model of the task, Universal Brain Model (black) against every other model (colour), and its rank.</sub>
 
-**[Demo](https://aidemos.atmeta.com/universal-brain/)** · **[Paper](paper/universal_brain_model.pdf)** · **[Weights](https://huggingface.co/facebook/universal-brain-base)**
+**[Demo](https://aidemos.atmeta.com/universal-brain/)** · **[Paper](https://github.com/facebookresearch/universal-brain/blob/main/paper/universal_brain_model.pdf)** · **[Weights](https://huggingface.co/facebook/universal-brain-base)**
 
 [Tutorials](#tutorials) · [Installation](#installation) · [Quickstart](#embed-brain-recordings) · [NeuralBench](#evaluate-on-neuralbench) · [Pretraining](#pretraining) · [Citation](#citation)
 
@@ -69,11 +69,11 @@ reads its tokens.
 
 | Notebook | Task | Data | |
 |:--|:--|:--|:--|
-| [`eeg_meg_decoding.ipynb`](tutorials/eeg_meg_decoding.ipynb) | which of 4 stimuli (tones, checkerboards; left, right) from 1 s of MEG, then of EEG | [MNE sample](https://mne.tools/stable/documentation/datasets.html#sample) (1.6 GB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/eeg_meg_decoding.ipynb) |
-| [`ieeg_decoding.ipynb`](tutorials/ieeg_decoding.ipynb) | the grip force of the left hand, from each second of ECoG | [Merk et al., 2022](https://doi.org/10.7554/eLife.75126), one patient (33 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/ieeg_decoding.ipynb) |
-| [`fnirs_decoding.ipynb`](tutorials/fnirs_decoding.ipynb) | whether each participant tapped their fingers, from fNIRS, by a model trained on the others | [MNE-NIRS finger tapping](https://github.com/rob-luke/BIDS-NIRS-Tapping), 5 participants (44 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/fnirs_decoding.ipynb) |
-| [`fmri_decoding.ipynb`](tutorials/fmri_decoding.ipynb) | whether each image shows an animal, from 4 s of fMRI | [NOD](https://openneuro.org/datasets/ds004496), one participant's 6 runs (560 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/fmri_decoding.ipynb) |
-| [`fmri_volumetric.ipynb`](tutorials/fmri_volumetric.ipynb) | child or adult, from the first seconds of fMRI volumes in MNI space, projected onto fs_LR with Connectome Workbench | [nilearn's development dataset](https://nilearn.github.io/stable/modules/generated/nilearn.datasets.fetch_development_fmri.html), 66 participants (400 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/fmri_volumetric.ipynb) |
+| [`eeg_meg_decoding.ipynb`](https://github.com/facebookresearch/universal-brain/blob/main/tutorials/eeg_meg_decoding.ipynb) | which of 4 stimuli (tones, checkerboards; left, right) from 1 s of MEG, then of EEG | [MNE sample](https://mne.tools/stable/documentation/datasets.html#sample) (1.6 GB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/eeg_meg_decoding.ipynb) |
+| [`ieeg_decoding.ipynb`](https://github.com/facebookresearch/universal-brain/blob/main/tutorials/ieeg_decoding.ipynb) | the grip force of the left hand, from each second of ECoG | [Merk et al., 2022](https://doi.org/10.7554/eLife.75126), one patient (33 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/ieeg_decoding.ipynb) |
+| [`fnirs_decoding.ipynb`](https://github.com/facebookresearch/universal-brain/blob/main/tutorials/fnirs_decoding.ipynb) | whether each participant tapped their fingers, from fNIRS, by a model trained on the others | [MNE-NIRS finger tapping](https://github.com/rob-luke/BIDS-NIRS-Tapping), 5 participants (44 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/fnirs_decoding.ipynb) |
+| [`fmri_decoding.ipynb`](https://github.com/facebookresearch/universal-brain/blob/main/tutorials/fmri_decoding.ipynb) | whether each image shows an animal, from 4 s of fMRI | [NOD](https://openneuro.org/datasets/ds004496), one participant's 6 runs (560 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/fmri_decoding.ipynb) |
+| [`fmri_volumetric.ipynb`](https://github.com/facebookresearch/universal-brain/blob/main/tutorials/fmri_volumetric.ipynb) | child or adult, from the first seconds of fMRI volumes in MNI space, projected onto fs_LR with Connectome Workbench | [nilearn's development dataset](https://nilearn.github.io/stable/modules/generated/nilearn.datasets.fetch_development_fmri.html), 66 participants (400 MB) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/facebookresearch/universal-brain/blob/main/tutorials/fmri_volumetric.ipynb) |
 
 ## Installation
 
@@ -83,7 +83,7 @@ NeuralFetch and NeuralBench), version 0.5.0, their December 2026 release (Neural
 `neuraltrain.pretrain`).
 
 ```bash
-pip install git+https://github.com/facebookresearch/universal-brain
+pip install universal-brain
 ```
 
 or, to change the code:
@@ -179,7 +179,7 @@ revision to compare results across releases.
 
 ## Pretraining
 
-The pretraining configs are in [`universal_brain/configs/`](universal_brain/configs):
+The pretraining configs are in [`universal_brain/configs/`](https://github.com/facebookresearch/universal-brain/tree/main/universal_brain/configs):
 
 | File | Content |
 |:--|:--|
@@ -189,7 +189,7 @@ The pretraining configs are in [`universal_brain/configs/`](universal_brain/conf
 | `model_sizes.yaml` | `xtiny` to `huge` |
 | `grids/` | the runs of the paper: `scaling` (the smaller released sizes), `ablations`, and `wsd` (the Large) |
 
-[`universal_brain/launch.py`](universal_brain/launch.py) combines them into one run on any set
+[`universal_brain/launch.py`](https://github.com/facebookresearch/universal-brain/blob/main/universal_brain/launch.py) combines them into one run on any set
 of devices, and submits it to Slurm:
 
 ```bash
@@ -219,7 +219,7 @@ have in [NeuralFetch](https://github.com/facebookresearch/neuroai/tree/main/neur
 0.1); a dataset whose study class is not installed is skipped with a warning, so a run uses
 the datasets you have. Before pretraining, the test data of NeuralBench's primary datasets are removed from
 every study: the test stimuli of each validated task's primary dataset, its test and validation participants,
-and the same participants' recordings in other studies ([`universal_brain/neuralbench_holdout.py`](universal_brain/neuralbench_holdout.py)).
+and the same participants' recordings in other studies ([`universal_brain/neuralbench_holdout.py`](https://github.com/facebookresearch/universal-brain/blob/main/universal_brain/neuralbench_holdout.py)).
 
 <details>
 <summary><b>Settings</b>: folders, Slurm and W&B</summary>
@@ -227,7 +227,7 @@ and the same participants' recordings in other studies ([`universal_brain/neural
 <br>
 
 Folders and Slurm placement come from environment variables
-([`universal_brain/config_utils.py`](universal_brain/config_utils.py)):
+([`universal_brain/config_utils.py`](https://github.com/facebookresearch/universal-brain/blob/main/universal_brain/config_utils.py)):
 
 | Variable | Default | Use |
 |:--|:--|:--|
@@ -283,6 +283,6 @@ If you use Universal Brain Model, its code or its weights, please cite:
 
 ## License
 
-The code is released under the [MIT license](LICENSE), and the weights of the four released sizes under
+The code is released under the [MIT license](https://github.com/facebookresearch/universal-brain/blob/main/LICENSE), and the weights of the four released sizes under
 the [CC BY-NC 4.0 license](https://creativecommons.org/licenses/by-nc/4.0/) (see each
 [model page](https://huggingface.co/facebook/universal-brain-base)).
