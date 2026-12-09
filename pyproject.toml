@@ -1,0 +1,73 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "universal-brain"
+version = "0.1.0"
+description = "Universal Brain Model: one foundation model for EEG, MEG, iEEG, fMRI and fNIRS recordings"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Meta FAIR Brain & AI team" }]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Intended Audience :: Science/Research",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+  "neuraltrain[pretrain]==0.5.0",
+  "neuralbench==0.5.0",
+  "neuralset==0.5.0",
+  "neuralfetch==0.5.0",
+  "exca>=0.6.2",
+  "nilearn",
+  "pyyaml",
+  "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.15", "pre-commit>=3"]
+
+[project.urls]
+Homepage = "https://aidemos.atmeta.com/universal-brain/"
+Source = "https://github.com/facebookresearch/universal-brain"
+Weights = "https://huggingface.co/facebook/universal-brain-base"
+Tracker = "https://github.com/facebookresearch/universal-brain/issues"
+
+[tool.setuptools.packages.find]
+include = ["universal_brain*"]
+
+[tool.setuptools.package-data]
+"universal_brain" = [
+  "py.typed",
+  "configs/*.yaml",
+  "configs/grids/*.yaml",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["universal_brain"]
+
+[tool.ruff]
+line-length = 90
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "A", "B006", "UP", "C4", "PIE", "RET505", "SIM118", "B007", "B904"]
+ignore = ["E501", "E731", "E741", "C408", "UP040", "UP046", "UP047"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["universal_brain"]
+known-third-party = ["neuralset", "neuraltrain", "neuralfetch", "neuralbench"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]

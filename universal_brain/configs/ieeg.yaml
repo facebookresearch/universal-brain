@@ -1,0 +1,296 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+imports:
+  - universal_brain.transforms  # holdout, span and word transforms
+  - neuraltrain.pretrain.device_pos_embedding  # ChannelFeatures, ChannelFeatureEmbeddings
+
+.study: &study
+  path: !cluster DATADIR
+  query: null
+  infra: {backend: Cached, folder: !cluster CACHEDIR}
+.holdout: &holdout  # test windows and validation subjects too
+  device: ieeg
+  windows: true
+  holdout_valid: true
+  splittable: [Audio, Video, Kinematics]
+
+device:  # launch.py's, not a config field
+  trigger_query: type == 'PretrainSpan'
+  subset_weights: {base: 5.41, extended: 15.67}  # train hours ** 0.25
+  tokenizer:
+    extractor: &ieeg_extractor !preset
+      id: ieeg_500hz
+      offset: 0.0
+      channel_order: per_recording
+      allow_missing: true  # other devices' windows
+      infra: {keep_in_ram: false}  # too large for RAM
+    patchifiers:
+      space:
+        position_extractor:
+          name: ChannelFeatures
+          event_types: Ieeg
+          neuro: *ieeg_extractor
+          n_spatial_dims: 3
+          normalize: null  # MNI: absolute coordinates pool
+          factor: 4.348  # meters to ~[-1, 1]
+          zero_unknown: true
+          infra:
+            folder: !cluster CACHEDIR
+            cluster: auto
+            slurm_partition: !cluster CPU_PARTITION
+            slurm_qos: !cluster CPU_QOS
+            slurm_account: !cluster SLURM_ACCOUNT
+          allow_missing: true
+        pos_embed:  # over positional_embeddings.space of defaults.yaml
+          name: ChannelFeatureEmbeddings
+          # 5 / 4.348 on positions scaled by 4.348: the shared scale
+          coordinate_scale: 1.1499540018399264
+          interpolate: true
+          position_factor: 4.348
+      time:
+        patch_size: 250  # 0.5 s
+    quantizer:
+      codebook_size: 2048
+      mse_weight: 1.0
+  highgamma:  # --highgamma: over the tokenizer above
+    extractor: !preset
+      id: ieeg_highgamma_50hz
+      offset: 0.0
+      channel_order: per_recording
+      allow_missing: true
+      infra: {keep_in_ram: false}
+    patchifiers:
+      time:
+        patch_size: 25  # 0.5 s
+
+datasets:  # base: studies with stimuli; extended: + the others
+  base:
+    studies:
+      studies:
+        name: Chain
+        steps:
+          studies:
+            name: ConcatStudies
+            steps: !merge
+              # - woolnough:  # neuralbench primary
+                #   name: Chain  # neuralbench primary
+                #   steps: !merge  # neuralbench primary
+                #     - study: !study {<<: *study, name: Woolnough2022Dataset}  # neuralbench primary
+                #       answer_captions:  # neuralbench primary; the image split, by caption, holds them out
+                #         name: CreateColumn  # neuralbench primary
+                #         column: caption  # neuralbench primary
+                #         query_row: type == 'Action' and modality == 'articulation'  # neuralbench primary
+                #         query_column_name: description  # neuralbench primary
+                #         on_column_exists: ignore  # neuralbench primary
+                #     - !neuralbench_holdout {<<: *holdout, name: Woolnough2022Dataset}  # neuralbench primary
+              - !holdout_studies
+                study: *study
+                holdout: *holdout
+                names:
+                  # - Angrick2025Real  # neuralbench primary
+                  - Berezutskaya2022Open
+                  - Daume2024Control
+                  - Hermes2015Stimulus
+                  - Herrema2024Catfr1  # RAM: the tasks without electrical stimulation
+                  - Herrema2024Fr1
+                  - Herrema2024Pal1
+                  - Herrema2024Pyfr
+                  - Herrema2024Repfr1
+                  # - Jie2026Seeg  # neuralbench primary
+                  # - Keles2024Multimodal  # neuralbench primary
+                  - Kragel2021Rapid
+                  - Mai2024Acoustic
+                  # - Miller2019Library  # neuralbench primary
+                  - Qin2023Predictability
+                  - Qiu2026Ieeg
+                  - Rockhill2024Investigating
+                  - Zada2025Podcast
+            infra: {backend: Cached, folder: !cluster CACHEDIR}
+          exclude_artifacts:
+            name: ExcludeSpans
+            event_type: Ieeg
+            query: type == 'Artifact'
+            channel_field: channel  # one channel's artifact cuts nothing
+          recall_durations:  # spoken words and vocalizations: first 0.5 s
+            name: CreateColumn
+            column: duration
+            query_row: >-
+              (type == 'Word' and modality == 'spoken') or (type == 'Action' and
+              description == 'vocalization')
+            query_value: 0.5
+            on_column_exists: ignore
+          query:  # Zada's transcript rebuilt by AddAlignedTexts
+            name: QueryEvents
+            query: >-
+              type in ['Ieeg', 'Word', 'Text', 'Audio', 'Video', 'Image', 'TestWindow']
+              and (type != 'Text' or study not in ['Zada2025Podcast'])
+          problems_to_words:
+            name: EventsToWords
+            query: >-
+              type == 'Text' and study in ['Herrema2024Fr1', 'Herrema2024Catfr1',
+              'Herrema2024Pyfr', 'Herrema2024Pal1', 'Herrema2024Repfr1',
+              'Herrema2024Yc1']
+            modality: read
+            drop: true
+          addalignedtexts: {name: AddAlignedTexts, drop_words: true}
+          chunk_ieeg:  # at most 1 h
+            name: ChunkEvents
+            event_type_to_chunk: Ieeg
+            max_duration: 3600
+          split:  # 95/5 by recording
+            name: SplitEvents
+            split_by: timeline
+            event_types: [Ieeg]
+            ratios: {train: 0.95, val: 0.05}
+            infra: {backend: Cached, folder: !cluster CACHEDIR, mode: retry}
+          pretrain_spans:
+            name: PretrainSpans
+            event_type: Ieeg
+            min_duration: 8.0  # one window
+            type_column: pretrain_device
+  extended:
+    studies:
+      studies:
+        steps:
+          studies:
+            steps: !merge
+              # omni:  # neuralbench primary
+                #   name: Chain  # neuralbench primary
+                #   steps: !merge  # neuralbench primary
+                #     - study: !study {<<: *study, name: Duan2026OmniIeeg}  # neuralbench primary
+                #     - !neuralbench_holdout {<<: *holdout, name: Duan2026OmniIeeg}  # neuralbench primary
+              - dimakopoulos:
+                  name: Chain
+                  steps: !merge
+                    - study: !study {<<: *study, name: Dimakopoulos2022Information}
+                    - !neuralbench_holdout {<<: *holdout, name: Dimakopoulos2022Information}
+                    # after the holdout, whose splits need every subject: sub-01..09 are
+                    # Boran2020Dataset's recordings (neuralbench primary), trial for trial
+                    - boran2020_recordings:
+                        name: QueryEvents
+                        query: >-
+                          subject not in ['Dimakopoulos2022Information/01',
+                          'Dimakopoulos2022Information/02', 'Dimakopoulos2022Information/03',
+                          'Dimakopoulos2022Information/04', 'Dimakopoulos2022Information/05',
+                          'Dimakopoulos2022Information/06', 'Dimakopoulos2022Information/07',
+                          'Dimakopoulos2022Information/08', 'Dimakopoulos2022Information/09']
+              - !holdout_studies
+                study: *study
+                holdout: *holdout
+                names:
+                  - AiIsOutThere2026Example
+                  # - Basu2021Closed  # neuralbench primary
+                  - Bernabei2023Quantitative
+                  - Boran2019High
+                  # - Boran2020Dataset  # neuralbench primary
+                  - Boran2022Persistent
+                  # - Bouchard2013Functional  # neuralbench primary
+                  - Bratu2021Network
+                  - Carzaniga2025Foundation
+                  - Cox2026Ieeg
+                  - Demuru2022PracticalIntraoperative
+                  - Demuru2022PracticalLongterm
+                  - Diesburg2021Cortico
+                  - Dimakopoulos2023Low
+                  - Dold2025Dareplane
+                  # - Duan2026OmniIeegHfo  # neuralbench primary
+                  - Falach2024Annotated
+                  - Fedele2017Resection
+                  - Fedele2021Dataset
+                  - Frauscher2018High
+                  - Ghita2026Negative
+                  - Gimple2025Decoding
+                  - Goldblum2026Implantable
+                  - Groppe2015Episurg
+                  - Gunnarsdottir2022Source
+                  - Hamilton2024Wired
+                  # - Hammer2024Antagonistic  # neuralbench primary
+                  - Hatano2026InternalPart1
+                  - Hatano2026InternalPart2
+                  - Hermes2025Hierarchical
+                  - Herrema2024Catfr2
+                  - Herrema2024Catfr3
+                  - Herrema2024Fr2
+                  - Herrema2024Fr3
+                  - Herrema2024Pal2
+                  - Herrema2024Yc1
+                  - Herrema2024Yc2
+                  - Hoy2023Asymmetric
+                  - Hoy2024Beta
+                  - Huang2023Electrical
+                  - Huang2024Carla
+                  - Huang2024Theta
+                  - Imtiaz2026Multimodal
+                  - Jelsma2025Structural
+                  - Johnson2023Rapid
+                  - Kalinova2026Temporal
+                  - Kauvar2025Conserved
+                  - Khan2025Neural
+                  - Kitazawa2025Visualization
+                  - Klocke2024Supraspinal
+                  - Kocsis2023Immediate
+                  - Kragel2025Closed
+                  - Kuroda2025Localization
+                  - Lesser2019Cognitive
+                  - Li2021Neural
+                  - Litt2019Intracranial
+                  - Lurie2022Human
+                  # - Manssuer2026Reinforcement  # neuralbench primary
+                  - Merk2022Electrocorticography
+                  # - Merrick2022Left  # neuralbench primary
+                  - Mihai2025Multi
+                  - Miles2026Developmental
+                  - Miller2021Basis
+                  - Mirpour2026Linking
+                  # - Moraresku2025Neural  # neuralbench primary
+                  - Ngo2020Sleep
+                  - Noor2026Localizing
+                  # - Norman2021Hippocampal  # neuralbench primary
+                  - OjedaValencia2023Signatures
+                  - Omelyusik2026Frontotemporal
+                  - Opri2019Functional
+                  # - PachecoEstefan2021Volitional  # neuralbench primary
+                  - Pahwa2015Optimizing
+                  - Paulk2022Local
+                  - Peterson2022Ajile12
+                  # - Pollina2026Decoupling  # neuralbench primary
+                  - Ramayya2025Human
+                  - Rao2018Direct
+                  # - Rassoulou2024Exploring  # neuralbench primary
+                  - Ren2019Redaction
+                  - Rockhill2023Stereo
+                  - Sakakura2023Developmental
+                  - Seger2023Memory
+                  - Sherman2023Intracranial
+                  - Soh2026Cortico
+                  - Starkweather2026Rapid
+                  - Staveland2026Cortical
+                  # - Szalardy2024Temporal  # neuralbench primary
+                  - Taquet2023Synchronization
+                  - Treder2021Hippocampus
+                  - Ueda2024Cortical
+                  - Ueda2025Millisecond
+                  - Vakilna2025Time
+                  - VanBlooijs2023Developmental
+                  - VanBlooijs2024Effect
+                  - VanDenBoom2025Erdetect
+                  - Volfart2020Neurophysiological
+                  - Wagenaar2015CollaboratingShort
+                  # Wang2025Linear: Jie2026Seeg's recordings, which its holdout does not reach
+                  - Wang2026Week
+                  - Wessel2019Non
+                  - Wiest2022Subthalamic
+                  - Wiest2023Aperiodic
+                  - YilmazBalban2021Human
+                  # - Zavala2017Human  # neuralbench primary
+                  - Zhang2025Self
+          exclude_artifacts:
+            query: type == 'Artifact'
+          query:
+            query: >-
+              type in ['Ieeg', 'Word', 'Text', 'Audio', 'Video', 'Image', 'TestWindow']
+              and (type != 'Text' or study not in ['Zada2025Podcast'])

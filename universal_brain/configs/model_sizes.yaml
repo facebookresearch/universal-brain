@@ -1,0 +1,76 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+xtiny:  # 1.2M encoder parameters (tiny / 4.5, as the other steps)
+  brain_model_config.encoder_dim: 128
+  brain_model_config.encoder.depth: 6
+  brain_model_config.encoder.heads: 2
+  brain_model_config.decoder_dim: 64
+  brain_model_config.decoder.depth: 4
+  brain_model_config.decoder.heads: 2
+  optim.optimizer.lr: 1.2e-3
+  optim.scheduler.kwargs.max_lr: 1.2e-3
+  infra.gpus_per_node: 8
+  data.batch_size: 128
+tiny:  # ViT-Ti, 5M
+  brain_model_config.encoder_dim: 192
+  brain_model_config.encoder.depth: 12
+  brain_model_config.encoder.heads: 3
+  brain_model_config.decoder_dim: 96
+  brain_model_config.decoder.depth: 4
+  brain_model_config.decoder.heads: 3
+  optim.optimizer.lr: 8.0e-4
+  optim.scheduler.kwargs.max_lr: 8.0e-4
+  infra.gpus_per_node: 8
+  data.batch_size: 128
+small:  # ViT-S, 21M
+  brain_model_config.encoder_dim: 384
+  brain_model_config.encoder.depth: 12
+  brain_model_config.encoder.heads: 6
+  brain_model_config.decoder_dim: 192
+  brain_model_config.decoder.depth: 4
+  brain_model_config.decoder.heads: 6
+  optim.optimizer.lr: 4.0e-4
+  optim.scheduler.kwargs.max_lr: 4.0e-4
+  infra.gpus_per_node: 8
+  data.batch_size: 128
+base:  # ViT-B, 85M
+  brain_model_config.encoder_dim: 768
+  brain_model_config.encoder.depth: 12
+  brain_model_config.encoder.heads: 12
+  brain_model_config.decoder_dim: 384
+  brain_model_config.decoder.depth: 4
+  brain_model_config.decoder.heads: 12
+  optim.optimizer.lr: 2.0e-4
+  optim.scheduler.kwargs.max_lr: 2.0e-4
+  infra.gpus_per_node: 8
+  data.batch_size: 128
+large:  # ViT-L, 302M
+  brain_model_config.encoder_dim: 1024
+  brain_model_config.encoder.depth: 24
+  brain_model_config.encoder.heads: 16
+  brain_model_config.decoder_dim: 512
+  brain_model_config.decoder.depth: 4
+  brain_model_config.decoder.heads: 16
+  optim.optimizer.lr: 1.5e-4
+  optim.scheduler.kwargs.max_lr: 1.5e-4
+  optim.optimizer.kwargs.betas: [0.9, 0.95]
+  infra.timeout_min: 10050  # 7 days: ~3x base's compute
+  infra.gpus_per_node: 8
+  data.batch_size: 128
+huge:  # ViT-H, 632M: 128 windows per GPU need H200s (large takes 76 GiB at 128)
+  brain_model_config.encoder_dim: 1280
+  brain_model_config.encoder.depth: 32
+  brain_model_config.encoder.heads: 16
+  brain_model_config.decoder_dim: 640
+  brain_model_config.decoder.depth: 4
+  brain_model_config.decoder.heads: 16
+  optim.optimizer.lr: 1.2e-4
+  optim.scheduler.kwargs.max_lr: 1.2e-4
+  optim.optimizer.kwargs.betas: [0.9, 0.95]
+  infra.timeout_min: 10050  # 7 days
+  infra.gpus_per_node: 8
+  data.batch_size: 128

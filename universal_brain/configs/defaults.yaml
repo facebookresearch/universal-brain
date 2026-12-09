@@ -1,0 +1,127 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+.metrics: &metrics
+  - {name: OnlinePearsonCorr, log_name: pearson, dim: 0}
+.transformer: &transformer
+  pos_embed: none  # tokenizers embed positions
+positional_embeddings:  # launch.py's, not a config field: every tokenizer's
+  # time patchifier embeds its tokens with this clock (no device or stimulus YAML
+  # sets its own): 0.016-10 Hz, the slowest period (base / max_frequency, 64 s)
+  # beyond any window (fNIRS: 30 s), each token at the mean time of its samples
+  time:
+    name: TimeInSeconds
+    base: 640.0
+    max_frequency: 10.0
+    token_time: center
+  # every space patchifier's embedding, under the device's own (sensor or region
+  # terms on top): xyz in meters (MNI), the Fourier features in units of 20 cm
+  space:
+    name: ChannelPositionEmbeddings
+    n_spatial_dims: 3
+    coordinate_scale: 5.0
+    unknown_position: true  # a learned code where a position is unknown (all 0)
+
+device:  # launch.py's, not a config field
+  trigger_query: null
+  mask:
+    name: RandomMask
+    mask_ratio: 0.75
+    exact_ratio: true
+  tokenizer:
+    patchifiers:
+      space:
+        name: NonOverlapping
+        dim: 1
+        num_patches: all
+        num_sampled_patches: 64
+      time:
+        name: NonOverlapping
+        dim: -1
+    input_proj: {name: ConvStackPatchCnn}
+    target_normalization: true
+    regressed_target_stats: [log_std]
+    regressed_target_stats_weight: 1.0
+    quantizer: {num_quantizers: 4, codebook_size: 512}
+    loss: {name: CodeCrossEntropyLoss, normalize: true, label_smoothing: 0.1}
+    metrics: *metrics
+
+infra:
+  cluster: slurm
+  slurm_partition: !cluster SLURM_PARTITION
+  slurm_constraint: !cluster SLURM_CONSTRAINT
+  slurm_qos: !cluster SLURM_QOS
+  slurm_account: !cluster SLURM_ACCOUNT
+  folder: !cluster PRETRAINING_DIR
+  cpus_per_task: 24  # 192 cores / 8 GPUs
+  timeout_min: 4320  # 3 days
+  mode: retry
+  slurm_setup:
+    - export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
+    - export PYTHONFAULTHANDLER=1
+    - export TMPDIR=/dev/shm  # short socket paths for workers
+    - ulimit -n $(ulimit -Hn)  # exca keeps every cache file it reads open
+    - export NUMPY_MADVISE_HUGEPAGE=0  # huge pages stall loader workers in kernel compaction on fragmented nodes
+  workdir:
+    copied: !cluster WORKDIR_PACKAGES
+    includes: ["*.py", "*.txt", "*.yaml", "*.yml", "*.json"]
+wandb_config:
+  log_model: false
+  host: !cluster WANDB_HOST
+  entity: !cluster WANDB_ENTITY
+  project: pretraining
+  group: default
+data:
+  study:
+    name: ConcatStudies
+    steps: {}  # launch.py
+  segmenter:
+    trigger_query: null  # launch.py
+    duration: 8.0
+    stride: 8.0
+    extractors: {}
+  num_workers: 8
+  eval_batch_size: 32
+  eval_num_workers: 2
+  sampling:
+    exponent: 0.5
+    train_samples: 3072000  # 3000 x 1024
+    val_samples: 30720  # 30 x 1024
+brain_model_config:
+  name: PretrainedModel
+  encoder: *transformer
+  decoder: *transformer
+  modality_embedding: true
+  n_register_tokens: 4
+  tokenizers: {}  # launch.py
+optim:
+  name: LightningOptimizer
+  optimizer:
+    name: AdamW
+    lr: 1.0e-4
+    kwargs:
+      weight_decay: 0.02
+  scheduler:  # one cycle, 10% warm-up
+    name: OneCycleLR
+    kwargs:
+      max_lr: 1.0e-4
+      pct_start: 0.1
+      div_factor: 20.0
+      final_div_factor: 1.0
+  interval: step
+monitor: val/neuro_loss  # brain recordings only (the stimulus loss overfits first)
+save_checkpoints: true
+test_checkpoint: best
+seed: 33
+patience: 5
+n_epochs: 30
+strategy: ddp_find_unused_parameters_true  # unused tokenizers per batch
+precision: bf16-mixed
+compile_model: true
+enable_progress_bar: false  # rich bar teardown IndexError
+compile_mode: default
+gradient_clip_val: 1.0
+load_checkpoint: true

@@ -1,0 +1,283 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+imports:
+  - universal_brain.transforms  # MarkTestStimuli, PretrainSpans
+  - neuraltrain.pretrain.device_pos_embedding  # MegSensorEmbeddings
+
+.spans: &spans
+  event_type: Meg
+  min_duration: 8.0  # one window
+  type_column: pretrain_device
+.strict: &strict  # NeuralBench test windows and validation subjects held out too
+  device: meg
+  windows: true
+  holdout_valid: true
+  pretrain_spans: *spans
+.speech: &speech
+  <<: *strict
+  words: true
+  drop_phonemes: true
+.reading: &reading
+  <<: *strict
+  words: true
+.image: &image  # also movies
+  <<: *strict
+.plain: &plain  # no stimulus features
+  <<: *strict
+  steps:
+    remove_stimuli:
+      name: QueryEvents
+      query: type not in ('Audio', 'Video', 'Image')
+.openneuro: &openneuro
+  device: meg
+  path: !cluster OPENNEURO_MEG_DIR
+  holdout: false
+  pretrain_spans: *spans
+  timelines:  # the project cache, not the preset one
+    infra: {folder: !cluster CACHEDIR}
+
+device:  # launch.py's, not a config field
+  trigger_query: type == 'PretrainSpan'
+  subset_weights: {base: 5.07, extended: 5.53}  # train hours ** 0.25
+  tokenizer:
+    extractor: &meg_extractor !preset
+      id: meg_200hz
+      offset: 0.0
+      channel_order: per_recording
+      allow_missing: true  # other devices' windows
+    patchifiers:
+      space:
+        position_extractor:
+          name: MegChannelPositions
+          event_types: Meg
+          neuro: *meg_extractor
+          layout_or_montage_name: null
+          n_spatial_dims: 3
+          coord_frame: mni  # dev_head_t, then head frame to fsaverage: meters
+          normalize: null
+          unknown_recordings: true  # no dev_head_t: the unknown code
+          allow_missing: true
+        pos_embed:  # over positional_embeddings.space of defaults.yaml
+          name: MegSensorEmbeddings
+          encoding: xyz  # the shared xyz code, plus direction and coil class
+      time:
+        patch_size: 100  # 0.5 s
+
+datasets:  # base: studies with stimuli; extended: + the others
+  base:
+    studies:
+      # speech
+      libribrain: !study_chain
+        <<: *speech
+        name: Mantegna2026Libribrain100
+        steps:
+          lebel_test_story:  # Lebel2023Natural's (fmri speech, word) test story
+            name: QueryEvents
+            query: >-
+              type == 'Meg' or
+              timeline != 'Mantegna2026Libribrain100:run=1,session=30,subject=0,task=TheMoth'
+      # Sherlock1-7, absent from LibriBrain2
+      libribrain1: !study_chain
+        <<: *speech
+        name: Ozdogan2025LibriBrain
+        steps:
+          armeni_test_sessions:  # Sherlock3 session k is Armeni2022Ten's ses-00k
+            name: QueryEvents
+            query: >-
+              type == 'Meg' or timeline not in [
+              'Ozdogan2025LibriBrain:run=1,session=4,subject=0,task=Sherlock3',
+              'Ozdogan2025LibriBrain:run=1,session=9,subject=0,task=Sherlock3']
+      petitlisten: !study_chain {<<: *speech, name: Bel2026PetitListen}
+      gwilliams: !study_chain
+        <<: *speech
+        name: Gwilliams2022Neural
+        query: >-  # head digitization off (marker fit rotated 55-60 deg)
+          timeline not in ['Gwilliams2022Neural:session=0,story=0,subject=20',
+          'Gwilliams2022Neural:session=0,story=1,subject=20',
+          'Gwilliams2022Neural:session=0,story=2,subject=20',
+          'Gwilliams2022Neural:session=0,story=3,subject=20']
+      megscans: !study_chain {<<: *speech, name: Habersetzer2025Megscans}
+      # reading
+      petitread: !study_chain
+        <<: *reading
+        name: Bel2026PetitRead
+        query: >-  # misaligned run, no digitization, off-center head
+          timeline not in ['Bel2026PetitRead:run=05,session=01,subject=46,task=read',
+          'Bel2026PetitRead:run=01,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=02,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=03,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=04,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=05,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=06,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=07,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=08,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=09,session=01,subject=01,task=read',
+          'Bel2026PetitRead:run=05,session=01,subject=44,task=read']
+      # image
+      things: !study_chain {<<: *strict, name: Hebart2023ThingsMeg}
+      # movie
+  # extended: without the NeuralBench-MEG primary datasets whose tasks have a secondary here
+  extended:
+    studies:
+      # task and resting state
+      # Rest-Hold-Move PD (ds004998): MEG only; meg_sensors test recordings held out
+      rassoulou: !study_chain
+        <<: *plain
+        name: Rassoulou2024Exploring
+        query: >-  # 22-32 s, shorter than the highpass FIR
+          timeline not in [
+          'Rassoulou2024Exploring:acquisition=MedOff,extension=.fif,file_split=None,run=2,session=PeriOp,subject=AB2PeX,task=HoldL',
+          'Rassoulou2024Exploring:acquisition=MedOn,extension=.fif,file_split=None,run=2,session=PeriOp,subject=PuPVlx,task=MoveL',
+          'Rassoulou2024Exploring:acquisition=MedOff,extension=.fif,file_split=None,run=2,session=PeriOp,subject=dCsWjQ,task=MoveL']
+        steps:
+          remove_stimuli:  # and the STN LFP and EMG of its recordings
+            name: QueryEvents
+            query: type not in ('Audio', 'Video', 'Image', 'Ieeg', 'Emg')
+          drop_unextractable:  # 32 s contiguous, shorter than the 0.1 Hz highpass FIR
+            name: QueryEvents
+            query: >-
+              timeline != 'Rassoulou2024Exploring:acquisition=MedOn,extension=.fif,file_split=None,run=2,session=PeriOp,subject=PuPVlx,task=MoveL'
+      # MMN in first-episode psychosis (ds004837); its only NeuralBench task is unvalidated
+      lopezcaballero: !study_chain {<<: *plain, name: LopezCaballero2024Source}
+      wand: !study_chain
+        <<: *plain
+        name: McNabb2025Wand
+        query: >-  # 10 s, shorter than the highpass FIR
+          timeline != 'McNabb2025Wand:extension=.ds,run=None,session=01,subject=22482,task=auditorymotor'
+      fadeev: !study_chain {<<: *plain, name: Fadeev2024Attenuated}
+      fadeev2026: !study_chain {<<: *plain, name: Fadeev2026Meg}
+      liuzzi: !study_chain {<<: *plain, name: Liuzzi2021Magnetoencephalographic}
+      rathee: !study_chain {<<: *plain, name: Rathee2021Magnetoencephalography}
+      yoo: !study_chain {<<: *plain, name: Yoo2026Emotion}
+      singer: !study_chain {<<: *plain, name: Singer2023SpatiotemporalMeg}
+      pirrung: !study_chain {<<: *plain, name: Pirrung2025Hypoactivation}
+      teichmann: !study_chain {<<: *plain, name: Teichmann2022Nature}
+      lin: !study_chain {<<: *plain, name: Lin2025Somatomotor}
+      # HCP-MEG
+      hcprest: !study_chain {<<: *plain, name: LarsonPrior2013AddingRest}
+      # not LarsonPrior2013AddingMotor: primary dataset of motor_execution (its secondaries stay)
+      hcpwm: !study_chain {<<: *plain, name: LarsonPrior2013AddingWorkingMemory}
+      hcpstorymath: !study_chain {<<: *plain, name: LarsonPrior2013AddingStoryMath}
+      # NIMH healthy volunteers
+      nimhrest: !study_chain {<<: *plain, name: Nugent2022NimhRest}
+      nimhoddball: !study_chain {<<: *plain, name: Nugent2022NimhOddball}
+      nimhgonogo: !study_chain {<<: *plain, name: Nugent2022NimhGonogo}
+      nimhairpuff: !study_chain {<<: *plain, name: Nugent2022NimhAirpuff}
+      nimhhariri: !study_chain {<<: *plain, name: Nugent2022NimhHariri}
+      # OpenNeuro MEG, minus base and unusable datasets (Ds005107: no head position)
+      openneuro_ds000117: !study_chain {<<: *openneuro, name: Ds000117}
+      openneuro_ds000246: !study_chain {<<: *openneuro, name: Ds000246}
+      openneuro_ds000247: !study_chain {<<: *openneuro, name: Ds000247}
+      openneuro_ds002312: !study_chain {<<: *openneuro, name: Ds002312}
+      openneuro_ds002550: !study_chain {<<: *openneuro, name: Ds002550}
+      openneuro_ds002712: !study_chain {<<: *openneuro, name: Ds002712}
+      openneuro_ds002761: !study_chain {<<: *openneuro, name: Ds002761}
+      openneuro_ds002908: !study_chain {<<: *openneuro, name: Ds002908}
+      openneuro_ds003352: !study_chain
+        <<: *openneuro
+        name: Ds003352
+        steps:
+          drop_unextractable:  # 11 of 138 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds003352:acquisition=None,extension=.fif,file_split=None,run=00,session=01,subject=1,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=00,session=01,subject=10,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=00,session=01,subject=3,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=00,session=02,subject=10,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=01,session=02,subject=10,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=02,session=01,subject=1,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=02,session=01,subject=3,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=02,session=02,subject=1,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=02,session=02,subject=10,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=03,session=02,subject=1,task=ColorSpirals',
+              'Ds003352:acquisition=None,extension=.fif,file_split=None,run=04,session=02,subject=1,task=ColorSpirals']
+      openneuro_ds003392: !study_chain {<<: *openneuro, name: Ds003392}
+      openneuro_ds003483: !study_chain {<<: *openneuro, name: Ds003483}
+      openneuro_ds003694: !study_chain
+        <<: *openneuro
+        name: Ds003694
+        steps:
+          drop_unextractable:  # 1 of 28 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds003694:acquisition=None,extension=.fif,file_split=None,run=05,session=None,subject=19,task=MEM']
+      openneuro_ds003703: !study_chain {<<: *openneuro, name: Ds003703}
+      openneuro_ds003922: !study_chain
+        <<: *openneuro
+        name: Ds003922
+        steps:
+          drop_unextractable:  # 2 of 143 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds003922:acquisition=None,extension=.fif,file_split=None,run=02,session=01,subject=Al150424,task=mcd',
+              'Ds003922:acquisition=None,extension=.fif,file_split=None,run=03,session=01,subject=Al150424,task=mcd']
+      openneuro_ds004012: !study_chain
+        <<: *openneuro
+        name: Ds004012
+        steps:
+          drop_unextractable:  # 2 of 294 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds004012:acquisition=None,extension=.fif,file_split=None,run=None,session=None,subject=19,task=stim04',
+              'Ds004012:acquisition=None,extension=.fif,file_split=None,run=None,session=None,subject=22,task=stim02']
+      openneuro_ds004107: !study_chain {<<: *openneuro, name: Ds004107}
+      openneuro_ds004276: !study_chain {<<: *openneuro, name: Ds004276}
+      # not ds004998: the MEG of Rassoulou2024Exploring's recordings, read below
+      openneuro_ds005241: !study_chain
+        <<: *openneuro
+        name: Ds005241
+        steps:
+          drop_unextractable:  # 3 of 117 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0451,task=lexicaldecision',
+              'Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0514,task=lexicaldecision',
+              'Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0523,task=lexicaldecision']
+      openneuro_ds005261: !study_chain {<<: *openneuro, name: Ds005261}
+      openneuro_ds006012: !study_chain {<<: *openneuro, name: Ds006012}
+      openneuro_ds006334: !study_chain
+        <<: *openneuro
+        name: Ds006334
+        steps:
+          drop_unextractable:  # 2 of 120 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds006334:acquisition=None,extension=.fif,file_split=None,run=3,session=None,subject=04,task=AVspeech',
+              'Ds006334:acquisition=None,extension=.fif,file_split=None,run=5,session=None,subject=01,task=AVspeech']
+      openneuro_ds006629: !study_chain
+        <<: *openneuro
+        name: Ds006629
+        query: task != 'noise'  # empty room: no head
+      openneuro_ds006720: !study_chain {<<: *openneuro, name: Ds006720}
+      openneuro_ds007870: !study_chain {<<: *openneuro, name: Ds007870}
+      openneuro_ds008017: !study_chain
+        <<: *openneuro
+        name: Ds008017
+        steps:
+          drop_unextractable:  # 9 of 143 recordings
+            name: QueryEvents
+            query: >-
+              timeline not in ['Ds008017:acquisition=None,extension=.fif,file_split=01,run=01,session=None,subject=06,task=asrt',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=06,task=asrt',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=02,task=practice',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=06,task=practice',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=09,task=practice',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=11,task=practice',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=12,task=practice',
+              'Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=15,task=practice',
+              'Ds008017:acquisition=None,extension=.fif,file_split=03,run=01,session=None,subject=06,task=asrt']
+      openneuro_ds008462: !study_chain {<<: *openneuro, name: Ds008462}
+      openneuro_ds008725: !study_chain {<<: *openneuro, name: Ds008725}
+      openneuro_ds008894: !study_chain {<<: *openneuro, name: Ds008894}
+    tokenizer:  # too large for RAM
+      extractor:
+        infra: {keep_in_ram: false}
+      patchifiers:
+        space:
+          position_extractor:
+            neuro:
+              infra: {keep_in_ram: false}

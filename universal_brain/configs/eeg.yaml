@@ -1,0 +1,201 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+imports:  # MarkTestStimuli, DropSharedSubjects, PretrainSpans
+  - universal_brain.transforms
+
+.strict: &strict  # NeuralBench test windows and validation subjects held out too
+  device: eeg
+  windows: true
+  holdout_valid: true
+  pretrain_spans:
+    event_type: Eeg
+    min_recording: 33.0  # highpass FIR
+    min_duration: 8.0  # one window
+    type_column: pretrain_device
+.speech: &speech
+  <<: *strict
+  words: true
+  drop_phonemes: true
+.reading: &reading
+  <<: *strict
+  words: true
+.other: &other  # audio, image, video
+  <<: *strict
+
+device:  # launch.py's, not a config field
+  trigger_query: type == 'PretrainSpan'
+  subset_weights: {base: 6.49, extended: 14.19}  # train hours ** 0.25
+  tokenizer:
+    extractor: &eeg_extractor !preset
+      id: eeg_200hz
+      offset: 0.0
+      channel_order: per_recording
+      allow_missing: true  # other devices' windows
+    patchifiers:
+      space:
+        position_extractor:
+          name: ChannelPositions
+          event_types: Eeg
+          layout_or_montage_name: null
+          n_spatial_dims: 3
+          coord_frame: mni  # head frame to fsaverage, as every device: meters
+          normalize: null
+          unknown_recordings: true  # no position at all: the unknown code
+          neuro: *eeg_extractor
+          allow_missing: true
+        # pos_embed: positional_embeddings.space of defaults.yaml
+      time:
+        patch_size: 100  # 0.5 s
+
+datasets:  # base: studies with stimuli; extended: + the others
+  base:
+    studies:
+      # speech
+      broderick: !study_chain {<<: *speech, name: Broderick2018Electrophysiological}
+      petiteeg: !study_chain {<<: *speech, name: Momenian2024PetitEeg}
+      stoll: !study_chain {<<: *speech, name: Stoll2025Auditory}
+      sato2026thousand: !study_chain  # audio; of the EEG corpus-scaling additions
+        <<: *other
+        name: Sato2026Thousand
+        timelines: {infra: {mem_gb: 64}}
+      # reading
+      zuco: !study_chain {<<: *reading, name: Hollenstein2018Zuco}
+      # image
+      thingseeg2: !study_chain {<<: *other, name: Gifford2022Large}
+      thingseeg1: !study_chain {<<: *other, name: Grootswagers2022Human}
+      # not NOD (Zhang2025LargeEeg): image's primary dataset, in no corpus, as NOD's MEG and fMRI
+      grootswagers2024: !study_chain {<<: *other, name: Grootswagers2024Mapping}
+      # movie
+      eegmoments: !study_chain {<<: *other, name: Gifford2026Large}
+      # HAD-MEEG's EEG session
+      # not Xu2024/2025Alljoined: no raw files
+  # extended: base and the others, as on the other devices, without the NeuralBench-EEG
+  # primary datasets whose tasks have a secondary among them (base's: in both, held out)
+  extended:
+    studies: !merge
+      - wilson: !study_chain {<<: *other, name: Wilson2023Eeg}
+        chisco: !study_chain {<<: *other, name: Zhang2024Chisco}
+        tueg: !study_chain  # ~20k h
+          <<: *other
+          name: Obeid2016Tueg
+          steps:
+            drop_neuralbench_subjects:
+              name: DropSharedSubjects
+              studies: [Lopez2017Tuab, Hamid2020Tuar, Harati2015Tuev]
+              path: !cluster DATADIR
+        # clinical
+        nmt: !study_chain {<<: *other, name: Khan2022Nmt}  # no NeuralBench task
+        tdbrain: !study_chain {<<: *other, name: VanDijk2022Two}  # no NeuralBench task
+        siena: !study_chain {<<: *other, name: Detti2020Eeg}  # seizure's secondary
+        # sleep arousal's primary dataset: only its unlabelled half, which no NeuralBench task reads
+        ghassemi2018you: !study_chain
+          <<: *other
+          name: Ghassemi2018You
+          query: split == 'test'
+          holdout: false
+          timelines: {infra: {mem_gb: 64}}
+      - !study_chains  # the EEG corpus-scaling additions
+        <<: *other
+        timeline_mem_gb: {default: 64, Stieger2021Continuous: 192}
+        names:
+          # overnight sleep (PSG, 2-6 EEG channels) and at-home sleep onset (Muse)
+          - Alvarez2022Haaglanden
+          - Interaxon2026Muse
+          # clinical and resting state
+          - Singh2021Timing
+          - Albrecht2019Increased
+          - Mumtaz2018Machine
+          - Miltiadous2023Dice
+          - Cavanagh2019Erps
+          - Grundler2009Task
+          # mental workload and arithmetic
+          - Hinss2021Open
+          - Jao2023Eeg
+          - Shin2017OpenB
+          # motor imagery and execution
+          - Stieger2021Continuous
+          - Dreyer2026Proteus
+          - Schirrmeister2017Deep
+          - Lee2019EegMi
+          - Schwarz2020Analyzing
+          - Leeb2007Brain
+          - Shin2017OpenA
+          - Schalk2004Bci2000
+          - Cho2017Supporting
+          - Faller2012Autocalibration
+          - Tangermann2012Review
+          - GrosseWentrup2009Beamforming
+          - Scherer2012Brain
+          - Ofner2017UpperExecution
+          - Ofner2019Attempted
+          - Pulferer2022Continuous
+          - Crell2024Handwritten
+          - Kaya2018Large
+          - Lin2025SomatomotorEeg
+          # P300, ERP CORE and other evoked potentials
+          - Lee2019EegErp
+          - Korczowski2019BrainBi2014A
+          - Korczowski2019BrainBi2014B
+          - Korczowski2019BrainBi2015A
+          - Korczowski2019BrainBi2015B
+          - Treder2011Gaze
+          - Treder2014Decoding
+          - Haufe2011Eeg
+          - Kojima2024ReplicationA
+          - Kojima2024ReplicationB
+          - Schreuder2010New
+          - Schaeff2012Exploring
+          - Hubner2016Eeg
+          - Hubner2017Learning
+          - Acqualagna2013Gaze
+          - Sosulski2019Electroencephalogram
+          - Romani2025Brainform
+          - Cattan2019Dataset
+          - VanVeen2019Building
+          - Arico2014Influence
+          - Guger2009How
+          - Kappenman2021ErpErn
+          - Kappenman2021ErpLrp
+          - Kappenman2021ErpMmn
+          - Kappenman2021ErpN170
+          - Kappenman2021ErpN400
+          - Reichert2020Impact
+          - Won2022Eeg
+          - Hohne2011Novel
+          - Vaineau2018Brain
+          - Cattan2018Eeg
+          - Cattan2019Passive
+          # SSVEP and c-VEP
+          - Lee2019EegSsvep
+          - Nakanishi2015Comparison
+          - Kalunga2016Online
+          - Oikonomou2016ComparativeA
+          - Oikonomou2016ComparativeB
+          - Oikonomou2016ComparativeC
+          - Thielen2015Broad
+          - MartinezCagigal2023Dataset
+          - MartinezCagigal2024Dataset
+          - CabreraCastillos2023BurstCvep40
+          - CabreraCastillos2023BurstCvep100
+          # emotion, language, music and other research paradigms, without
+          # stimulus features here
+          - Revers2022Decoding
+          - Mishra2021Dataset
+          - Duan2013Differential
+          - Daly2020Neural
+          - Wang2025PetitEeg
+          # large research corpus without a NeuralBench task: PEERS (OpenNeuro
+          # ds004395, ~9k h of 128-137 channel EEG), in the best EEG-only run of the corpus scaling
+          - Kahana2024Penn
+    tokenizer:  # too large for RAM
+      extractor:
+        infra: {keep_in_ram: false}
+      patchifiers:
+        space:
+          position_extractor:
+            neuro:
+              infra: {keep_in_ram: false}

@@ -1,0 +1,18 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+group: scaling
+overrides:
+  patience: null  # the full one-cycle at every size
+  infra.timeout_min: 10050  # 7 days
+  callbacks.EpochCheckpoint: {every_n_epochs: 5}
+  callbacks.StepCheckpoint: {every_n_steps: 1500}
+runs:
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended, size: xtiny, stim: fused}
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended, size: tiny, stim: fused}
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended, size: small, stim: fused}
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended, size: base, stim: fused}
+  - {devices: [eeg, meg, ieeg, fmri, fnirs], dataset: extended, size: large, stim: fused}

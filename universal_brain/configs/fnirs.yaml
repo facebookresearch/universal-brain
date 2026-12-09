@@ -1,0 +1,393 @@
+# Copyright (c) Meta Platforms, Inc. and affiliates.
+# All rights reserved.
+#
+# This source code is licensed under the license found in the
+# LICENSE file in the root directory of this source tree.
+
+# fNIRS: the final recipe (defaults.yaml, model_sizes.yaml) where it applies; the
+# deviations, all from haemodynamics or fNIRS montages, are commented. In a joint
+# run, fNIRS keeps its windows and tokens; only the decoder is shared.
+
+imports:
+  - universal_brain.transforms  # MarkTestStimuli, PretrainSpans
+  - neuraltrain.pretrain.extractors  # PairedFnirsExtractor, FnirsChannelFeatures
+  - neuraltrain.pretrain.device_patching  # SourceDetectorPairs
+  - neuraltrain.pretrain.device_pos_embedding  # ChannelFeatureEmbeddings
+
+.strict: &strict  # NeuralBench test (no window: by participant) and validation participants
+  device: fnirs
+  windows: true
+  offset: &lag 5.0  # the extractor's: test windows shifted by its lag
+  holdout_valid: true
+  pretrain_spans:
+    event_type: Fnirs
+    min_duration: 16.0  # one window
+    type_column: pretrain_device
+.stim: &stim  # the studies with stimulus events: video, images, text
+  <<: *strict
+  version: "1"  # timeline caches without it lack the stimulus events
+  timelines: {infra: {folder: !cluster CACHEDIR}}  # this variant's: the project cache
+
+device:  # launch.py's, not a config field
+  trigger_query: type == 'PretrainSpan'
+  # 16 s windows (defaults: 8 s): a haemodynamic response peaks 5-8 s after its
+  # onset and lasts 15-20 s, so 8 s windows hold none whole; launch.py sets
+  # the segmenter of an fNIRS run from these, and in a joint run cuts the fNIRS spans
+  # into these windows among the others' (neuraltrain.pretrain.segmenter.DeviceSegmenter)
+  segment: {duration: 16.0, stride: 16.0}
+  subset_weights: {base: 6.26}  # train hours ** 0.25 (16 s windows)
+  # 1 decoder layer (base size: 4): +0.015 / +0.033 at 20k steps; a deeper decoder
+  # takes over reconstruction from the encoder (MAE). fNIRS runs only: a joint run's
+  # decoder, which every device shares, keeps the size's (or --decoder-depth)
+  decoder_depth: 1
+  tokenizer:
+    extractor: &fnirs_extractor  # no preset: the NB-fNIRS preprocessing
+      name: PairedFnirsExtractor  # each pair's HbO and HbR side by side
+      event_types: Fnirs
+      # s, hemodynamic lag, as fmri.yaml's: a window's second t reads t + 5 s, its
+      # neural activity (HbO peaks ~4.6 s, HbR and BOLD ~6.3 s after a 2 s stimulus:
+      # Huppert et al. 2006); the NB-fNIRS tasks take theirs into their windows
+      offset: *lag
+      picks: [fnirs]
+      compute_optical_density: true  # skipped for HbO/HbR deposits
+      apply_tddr: true
+      compute_heamo_response: true
+      filter: [0.01, 0.5]
+      on_filter_too_long: drop
+      frequency: 5.0
+      baseline: null
+      scaler: RobustScaler
+      clamp: 5.0
+      fill_non_finite: 0.0
+      channel_order: per_recording
+      max_pairs: 400  # high-density montages: 400 spread pairs per recording
+      # short-separation pairs (8-15 mm: scalp blood flow, not cortex) dropped; pairs
+      # without a measured separation stay (Shin2018SimultaneousFnirs: one position
+      # per channel); the deposits whose positions are in a wrong unit (3 mm and less)
+      # are fixed by their study class first
+      distance_threshold: 0.015
+      allow_missing: true  # other devices' windows
+      infra:
+        folder: !cluster CACHEDIR
+        keep_in_ram: false  # as iEEG: loader workers would copy it
+        cluster: auto
+        slurm_partition: !cluster CPU_PARTITION
+        slurm_qos: !cluster CPU_QOS
+        slurm_account: !cluster SLURM_ACCOUNT
+    patchifiers:
+      space:
+        # source-detector pairs, not channels (defaults: 64 random channels), so
+        # that a token holds a pair's HbO and HbR: 128 random pairs (1024 tokens per
+        # 16 s window at most, as M/EEG's; most montages have 8-100 pairs)
+        =replace=: true
+        name: SourceDetectorPairs
+        dim: 1
+        pairs_per_patch: 1
+        num_sampled_patches: 128
+        position_extractor:
+          # MNI305 midpoints (m), as every device's positions. Frames from the Nov 2026
+          # audits: the midpoints of every study lie 0-6 mm from fsaverage's scalp
+          # under them, but those marked "~": 6-15 mm, or an undocumented frame whose
+          # NEMAR estimate lies elsewhere (approximate, ~1-5 cm). No position (a
+          # learned embedding) for flat drawings without documented sites, newborns'
+          # (Nm000721), a band around the head (Nm000716) and wrong frames (Nm000644)
+          name: FnirsChannelFeatures
+          event_types: Fnirs
+          neuro: *fnirs_extractor
+          allow_missing: true
+          frames:
+            mni:  # MNI305 already: 10-05 template and MNI-native exports, NEMAR's T1/T2
+              - Moffat2026Longitudinal
+              - Shin2017OpenFnirs
+              - Shin2018SimultaneousFnirs  # one position per channel: no optodes
+              - Shin2018Eyes
+              - Ajra2026Multimodal
+              - Gao2023Short
+              - Satish2026Subjective
+              - Yucel2025Quantifying
+              - Ds006459
+              - Ds006460
+              - Dubois2024Reliability
+              - Geisler2026Profound
+              - Ds007473
+              - Isaev2024Multiple
+              - Nm000637
+              - Nm000638  # ~
+              - Nm000645
+              - Nm000646
+              - Nm000655  # ~ (undocumented frame, left / right unverified)
+              - Nm000660
+              - Nm000661
+              - Nm000662
+              - Nm000663
+              - Nm000668
+              - Nm000671
+              - Nm000678
+              - Nm000679
+              - Nm000684
+              - Nm000691
+              - Nm000700
+              - Nm000740
+              - Nm000750  # ~ NEMAR's estimates (T6), set by the study class
+              - Nm000766
+              - Nm000772
+              - Nm000778
+              - Nm000779
+              - Nm000791
+              - Nm000804  # ~ NEMAR's estimates (T6), set by the study class
+              - Nm000913
+            head:  # MNE's head frame
+              - Luke2021Analysis
+              - Ds004514
+              - Ds004541
+              - Ds005963
+              - Nm000175
+              - Nm000647
+              - Nm000690
+              - Medvedeva2026Multisession
+              - Shader2021Use
+              # flat drawings their study classes place from the paper (FNIRS_PLACEMENT),
+              # in fsaverage's head frame
+              - Nm000694
+              - Nm000715
+              - Nm000926
+              - Nm000692
+              - Nm000711
+              - Bonnal2025Handedness
+              - MoralesCervantes2025Exploring
+              - Guevara2024Parkinson
+              - Nm000783
+              - Nm000733
+              - Nm000920
+              - Mokienko2026Eeg
+              - Enmalm2026Self  # ~ (left / right unverified)
+              - Li2020Brain
+              - Leger2026Cortical
+              - Artemenko2026No
+              - Yorgancigil2026Machine  # ~ no drawing: Mutlu 2020's table (not pretrained on)
+            # SNIRF landmarks 1e6 times too large, landmarks already in the head frame
+            # (Carlton, Duwadi: their study classes move their left-handed SNIRF frame),
+            # or the BIDS coordsystem's (Ds007714, Ds007719: digitiser frames from the inion)
+            landmarks:
+              - Carlton2026Surface
+              - Duwadi2026Decoding
+              - Fogarty2025Functional
+              - Ds007714  # ~
+              - Ds007719
+              - Ds008798  # ~
+              - Fehner2026Visual  # ~
+            # per-channel coordinates on the cortex, 20-30 mm deep: the nearest scalp
+            # point and the radial one differ by ~7 mm (at most 15); MNI152, the frame
+            # of the AAL-labelling fNIRS tools, moved to MNI305 first (2-3 mm)
+            mni152_cortex:
+              - Goodrick2026Multimodal  # ~ deposit's MNI table, AAL labels, tool unnamed
+              - Guevara2026Resident  # ~ deposit's MNI table, AAL labels, tool unnamed
+              - Nm000743  # ~ Homer probe positions, frame unstated (coordsystem Other)
+            # NEMAR's estimates (derivatives/fnirs-montage): 2-D drawings placed at the
+            # region the dataset states (T5, T7p), 3-D positions of an unknown frame
+            # fitted to the scalp (T4: ~), reported MNI coordinates (Nm000936: T1)
+            nemar_montage:
+              - Nm000670  # ~
+              - Nm000699
+              - Nm000717  # ~
+              - Nm000718  # ~
+              - Nm000736
+              - Nm000746
+              - Nm000762
+              - Nm000775
+              - Nm000781
+              - Nm000887  # ~
+              - Nm000912  # ~
+              - Nm000931  # ~
+              - Nm000935
+              - Nm000936
+          infra:
+            folder: !cluster CACHEDIR
+            cluster: auto
+            slurm_partition: !cluster CPU_PARTITION
+            slurm_qos: !cluster CPU_QOS
+            slurm_account: !cluster SLURM_ACCOUNT
+        pos_embed:  # over positional_embeddings.space of defaults.yaml
+          name: ChannelFeatureEmbeddings
+          # a region-only channel keeps no position (iEEG's region centroids lie in
+          # the cortex, 2-3 cm under fNIRS midpoints; a bilateral label's, midline)
+          # unknown_position (defaults.yaml): a channel without a position (zeros:
+          # FnirsChannelFeatures' zero_unknown) takes the learned code; the shared
+          # coordinate_scale too (positions in meters, as every device's)
+          interpolate: false
+      time:  # pos_embed: positional_embeddings.time of defaults.yaml
+        patch_size: 10  # 2 s at 5 Hz (defaults: 0.5 s, 2.5 samples at 5 Hz)
+    # 20-value tokens (2 chromophores x 10 samples): too short for the defaults'
+    # strided patch CNN (kernel 63, built for 100-250-sample patches)
+    input_proj: {=replace=: true, name: Mlp}
+
+datasets:
+  # one set: a base of the 5 stimulus studies (59 h) took half the draws (~3,000 passes)
+  base:
+    studies:
+      # the studies with stimulus events (their stimulus features: video and its audio,
+      # images, text); each holds out the splits of its NeuralBench primary datasets
+      ds004514: !study_chain {<<: *stim, name: Ds004514}  # 36 animal and tool pictures
+      nm000690: !study_chain {<<: *stim, name: Nm000690}  # symmetric / asymmetric patterns
+      # the studies without stimuli and the public and private NEMAR batches, without
+      # the primary studies of the validated NeuralBench-fNIRS tasks (each task's default
+      # dataset); their secondary
+      # datasets and the unvalidated _ tasks' stay, as on the other devices; nor what
+      # the simple-AIDC screen of Nov 16 2026 excludes (Spape2024Nemo: CC BY-NC, Macau; Zhang2025Simultaneous,
+      # Zeng2026Fnirs, Yi2025Multimodal: PRC; Balint2025Fnirs: Dryad login), Khan2026Open
+      # (licence unconfirmed) and the deposits without positions (Buccino2016Hybrid,
+      # Shin2017Performance, Huang2021Tufts, Shin2018Ternary)
+      # out (NeuralBench-fNIRS primary studies):
+      #   ajra: cognitive_state
+      #   li2020brain: action_observation
+      #   geisler2026profound: pain
+      #   duwadi: attention_direction
+      #   goodrick: breath_hold, task_rest
+      #   guevara: task_rest's secondary (was surgical_task's primary dataset): kept out
+      #   luke: auditory_stimulus
+      #   moffat: age_group
+      #   morales: motor_execution, task_rest's secondary (was motor_task's primary dataset)
+      #   shin2017: mental_arithmetic
+      #   shin2018: word_generation (mental_workload's secondary)
+      #   artemenko2026no: mental_workload (never in the corpus)
+      #   fogarty2025functional: visual_hemifield (primary)
+      #   leger2026cortical: stroke_diagnosis, mokienko2026eeg: motor_imagery
+      #     (validated after the released checkpoints, which pretrained on them)
+      # dedicated classes
+      gao: !study_chain {<<: *strict, name: Gao2023Short}
+      satish: !study_chain {<<: *strict, name: Satish2026Subjective}
+      # OpenNeuro / NEMAR batch
+      ds004541: !study_chain {<<: *strict, name: Ds004541}
+      ds004830: !study_chain {<<: *strict, name: Ds004830}
+      # ds004973: !study_chain {<<: *strict, name: Ds004973}  # excluded Nov 16 2026 (not simple-AIDC: PRC authors)
+      ds005776: !study_chain {<<: *strict, name: Ds005776}
+      ds005777: !study_chain {<<: *strict, name: Ds005777}
+      ds005929: !study_chain {<<: *strict, name: Ds005929}
+      ds005963: !study_chain {<<: *strict, name: Ds005963}
+      ds006377: !study_chain {<<: *strict, name: Yucel2025Quantifying}
+      ds006459: !study_chain {<<: *strict, name: Ds006459}
+      # classic BCI deposits (Shin2018: HbO/HbR only; UFFT out for lack of positions)
+      # hefmi: !study_chain {<<: *strict, name: Shi2025HefmiFnirs}  # excluded Nov 16 2026 (not simple-AIDC: PRC, licence unclear)
+      # high-density montages (in the post-NEMAR round: neutral to positive at 100k)
+      carlton: !study_chain {<<: *strict, name: Carlton2026Surface}
+      ds006460: !study_chain {<<: *strict, name: Ds006460}
+      # holdout false: its NB-fNIRS evaluations postdate the D1 checkpoint
+      ds007714: !study_chain {<<: *strict, name: Ds007714}  # Cambridge
+      ds007719: !study_chain {<<: *strict, name: Ds007719}
+      ds008798: !study_chain {<<: *strict, name: Ds008798}
+      # auditory_stimulus' secondary (key kept: the D1 checkpoint's chain had no holdout)
+      ds006545_holdout: !study_chain {<<: *strict, name: Dubois2024Reliability}  # Kernel Flow
+      # public deposits, dedicated classes
+      isaev2024multiple: !study_chain {<<: *strict, name: Isaev2024Multiple}
+      # ortega2020hygrip: !study_chain {<<: *strict, name: Ortega2020Hygrip}  # no channel midpoints (loc[:3]) in any recording
+      shin2018eyes: !study_chain {<<: *strict, name: Shin2018Eyes}
+      guevara2024parkinson: !study_chain
+        <<: *strict
+        name: Guevara2024Parkinson
+        query: group != 'Control'  # Control01-20: MoralesCervantes2025Exploring's CTL 009-028
+      # private NEMAR copies: cognitive-decoding candidates (those with stimuli
+      # in base)
+      # 20 recordings out (19 without source-detector distances, 1 more than 50% non-finite; Nov 17 2026 scan of every recording)
+      nm000887: !study_chain
+        <<: *strict
+        name: Nm000887
+        steps:
+          drop_bad_recordings:
+            name: QueryEvents
+            query: >-
+              timeline not in [
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p035,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p036,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p116,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p116,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p117,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p117,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p118,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p118,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p119,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p119,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p120,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p120,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p121,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p121,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p122,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p122,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p123,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p123,task=video',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p124,task=play',
+              'Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p124,task=video',
+              ]
+      nm000936: !study_chain {<<: *strict, name: Nm000936}
+      # private NEMAR copies of at least 10 h
+      nm000935: !study_chain {<<: *strict, name: Nm000935}
+      nm000671: !study_chain {<<: *strict, name: Nm000671}
+      nm000715: !study_chain {<<: *strict, name: Nm000715}
+      nm000700: !study_chain {<<: *strict, name: Nm000700}
+      nm000637: !study_chain {<<: *strict, name: Nm000637}
+      # nm000903: !study_chain {<<: *strict, name: Nm000903}  # HbO/HbR copy whose SNIRF probe has zero optode positions (NEMAR montage derivative: rescued later as nemar-heuristic:T7p)
+      nm000913: !study_chain {<<: *strict, name: Nm000913}
+      # nm000840: !study_chain {<<: *strict, name: Nm000840}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000931: !study_chain {<<: *strict, name: Nm000931}
+      nm000926: !study_chain {<<: *strict, name: Nm000926}
+      nm000775: !study_chain {<<: *strict, name: Nm000775}
+      nm000746: !study_chain {<<: *strict, name: Nm000746}
+      nm000912: !study_chain {<<: *strict, name: Nm000912}
+      # nm000855: !study_chain {<<: *strict, name: Nm000855}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000662: !study_chain {<<: *strict, name: Nm000662}
+      nm000781: !study_chain {<<: *strict, name: Nm000781}
+      # nm000839: !study_chain {<<: *strict, name: Nm000839}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000804: !study_chain {<<: *strict, name: Nm000804}  # NEMAR's estimated positions
+      nm000660: !study_chain {<<: *strict, name: Nm000660}
+      nm000661: !study_chain {<<: *strict, name: Nm000661}
+      # nm000835: !study_chain {<<: *strict, name: Nm000835}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000692: !study_chain {<<: *strict, name: Nm000692}
+      # nm000859: !study_chain {<<: *strict, name: Nm000859}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000721: !study_chain {<<: *strict, name: Nm000721}
+      nm000663: !study_chain {<<: *strict, name: Nm000663}
+      nm000696: !study_chain {<<: *strict, name: Nm000696}
+      nm000668: !study_chain {<<: *strict, name: Nm000668}
+      nm000684: !study_chain {<<: *strict, name: Nm000684}
+      # the other private NEMAR copies
+      # nm000906: !study_chain {<<: *strict, name: Yorgancigil2026Machine}  # migraine_diagnosis's primary dataset (positions placed after the released checkpoints)
+      # nm000915: !study_chain {<<: *strict, name: Nm000915}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000655: !study_chain {<<: *strict, name: Nm000655}
+      nm000647: !study_chain {<<: *strict, name: Nm000647}
+      # nm000836: !study_chain {<<: *strict, name: Nm000836}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000716: !study_chain {<<: *strict, name: Nm000716}
+      # nm000828: !study_chain {<<: *strict, name: Nm000828}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000783: !study_chain {<<: *strict, name: Nm000783}
+      nm000717: !study_chain {<<: *strict, name: Nm000717}
+      # nm000834: !study_chain {<<: *strict, name: Nm000834}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      # nm000826: HbO/HbR copy whose SNIRF probe has zero optode positions (every recording; was also filtered below)
+      # # 1 recordings out (1 shorter than 30 s; Nov 17 2026 scan of every recording)
+      # nm000826: !study_chain
+      #   <<: *strict
+      #   name: Nm000826
+      #   steps:
+      #     drop_bad_recordings:
+      #       name: QueryEvents
+      #       query: >-
+      #         timeline not in [
+      #         'Nm000826:acquisition=None,extension=.snirf,file_split=None,run=3,session=None,subject=p014,task=unknown',
+      #         ]
+      nm000718: !study_chain {<<: *strict, name: Nm000718}
+      # nm000792: !study_chain {<<: *strict, name: Nm000792}  # every recording at 1.81 Hz (< 2 Hz)
+      # nm000853: !study_chain {<<: *strict, name: Nm000853}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000932: !study_chain {<<: *strict, name: Nm000932}
+      nm000750: !study_chain {<<: *strict, name: Nm000750}  # NEMAR's estimated positions
+      nm000766: !study_chain {<<: *strict, name: Nm000766}
+      nm000743: !study_chain {<<: *strict, name: Nm000743}
+      # nm000866: !study_chain {<<: *strict, name: Nm000866}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      # nm000845: !study_chain {<<: *strict, name: Nm000845}  # HbO/HbR copy whose SNIRF probe has zero optode positions
+      nm000644: !study_chain {<<: *strict, name: Nm000644}
+      nm000733: !study_chain {<<: *strict, name: Nm000733}  # duplicate of nm000920: kept as in the D1 checkpoint
+      nm000920: !study_chain {<<: *strict, name: Nm000920}
+      nm000645: !study_chain {<<: *strict, name: Nm000645}
+      nm000779: !study_chain {<<: *strict, name: Nm000779}
+      nm000679: !study_chain {<<: *strict, name: Nm000679}
+      nm000646: !study_chain {<<: *strict, name: Nm000646}
+      nm000678: !study_chain {<<: *strict, name: Nm000678}
+      nm000778: !study_chain {<<: *strict, name: Nm000778}
+      nm000711: !study_chain {<<: *strict, name: Nm000711}
+      # nm000842: !study_chain {<<: *strict, name: Nm000842}  # one recording: no train / validation split
+  extended: {}
