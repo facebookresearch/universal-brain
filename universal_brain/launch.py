@@ -625,6 +625,22 @@ def launch(
     return running_jobs(PretrainingExperiment(**c) for c in configs)
 
 
+#: the options of one run (``--devices``), which each run of a ``--grid`` sets itself
+RUN_OPTIONS = (
+    "devices",
+    "dataset",
+    "size",
+    "stim",
+    "stim_frequency",
+    "stim_decoder",
+    "decoder_depth",
+    "balance_datasets",
+    "fmri_patches",
+    "highgamma",
+    "group",
+)
+
+
 def main(argv: tp.Sequence[str] | None = None) -> list[dict[str, tp.Any]]:
     parser = argparse.ArgumentParser(
         prog="python -m universal_brain.launch",
@@ -702,12 +718,29 @@ def main(argv: tp.Sequence[str] | None = None) -> list[dict[str, tp.Any]]:
         help="do not queue the NeuralBench evaluations after the trainings",
     )
     parser.add_argument("overrides", nargs="*", metavar="KEY=VALUE")
-    args = parser.parse_intermixed_args(argv)
+    # the run options start unset, so that those given are known, even at their default
+    unset = object()
+    args = parser.parse_intermixed_args(
+        argv, namespace=argparse.Namespace(**dict.fromkeys(RUN_OPTIONS, unset))
+    )
+    given = [
+        f"--{dest.replace('_', '-')}"
+        for dest in RUN_OPTIONS
+        if getattr(args, dest) is not unset
+    ]
+    for dest in RUN_OPTIONS:
+        if getattr(args, dest) is unset:
+            setattr(args, dest, parser.get_default(dest))
     try:
         overrides = config_utils.parse_overrides(args.overrides)
     except ValueError as error:
         parser.error(str(error))
     if args.grid is not None:
+        if given:
+            parser.error(
+                f"--grid sets the options of each of its runs, so {', '.join(given)} "
+                "would be ignored: set config keys with KEY=VALUE instead"
+            )
         configs = grid_configs(args.grid, overrides)
     elif args.devices:
         configs = [
