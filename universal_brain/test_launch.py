@@ -411,6 +411,38 @@ def test_stim_frequency_and_decoder() -> None:
         launch.build_config(["meg"], stim_frequency=20.0)
 
 
+def test_stim_frequency_none_uses_default() -> None:
+    config = launch.build_config(["meg"], stim="fused", stim_frequency=None)
+    assert config["wandb_config"]["name"] == "meg-base-base-stim_fused_20hz_shared"
+    extractors = config["brain_model_config"]["tokenizers"]["stim"]["extractor"]
+    assert {e["frequency"] for e in extractors["extractors"]} == {20.0}
+
+
+@pytest.mark.parametrize("stim_frequency", [0.5, 2.0, 20.0, 100])
+def test_stim_frequency_preserves_positive_values(stim_frequency: float) -> None:
+    config = launch.build_config(["meg"], stim="fused", stim_frequency=stim_frequency)
+    extractors = config["brain_model_config"]["tokenizers"]["stim"]["extractor"]
+    assert {e["frequency"] for e in extractors["extractors"]} == {stim_frequency}
+    name = f"meg-base-base-stim_fused_{stim_frequency:g}hz_shared"
+    assert config["wandb_config"]["name"] == name
+
+
+@pytest.mark.parametrize(
+    "stim_frequency", [0.0, -1.0, float("nan"), float("inf"), float("-inf")]
+)
+def test_stim_frequency_rejects_non_positive_or_non_finite(
+    stim_frequency: float,
+) -> None:
+    with pytest.raises(ValueError, match="stim_frequency must be a positive finite"):
+        launch.build_config(["meg"], stim="fused", stim_frequency=stim_frequency)
+
+
+@pytest.mark.parametrize("stim_frequency", [True, False])
+def test_stim_frequency_rejects_bool(stim_frequency: bool) -> None:
+    with pytest.raises(ValueError, match="stim_frequency must be a positive finite"):
+        launch.build_config(["meg"], stim="fused", stim_frequency=stim_frequency)
+
+
 def test_highgamma() -> None:
     plain = launch.build_config(["ieeg"], stim="fused", size="xtiny")
     config = launch.build_config(["ieeg"], stim="fused", size="xtiny", highgamma=True)
