@@ -201,7 +201,9 @@ def build_config(
     size: str = "base",
     stim: str | None = None,
     group: str = "default",
-    overrides: tp.Mapping[str, tp.Any] | None = None,
+    overrides: tp.Mapping[str, tp.Any]
+    | tuple[tp.Mapping[str, tp.Any], ...]
+    | None = None,
     stim_frequency: float | None = None,
     stim_decoder: str = "shared",
     decoder_depth: int | None = None,
@@ -217,7 +219,8 @@ def build_config(
     block (``ieeg.yaml``) too, in a tokenizer of its own (``<device>_highgamma``) tied
     to the device's (``PretrainedModel.tied_modalities``), each sampling half of the
     device's channels (the same number of tokens);
-    ``overrides`` set callbacks by name (``callbacks.EpochCheckpoint``)."""
+    ``overrides`` (one patch or a tuple applied in order) set callbacks by name
+    (``callbacks.EpochCheckpoint``)."""
     unknown = sorted(set(devices) - set(DEVICES))
     if not devices or unknown:
         raise ValueError(f"devices must be a non-empty subset of {DEVICES}")
@@ -417,7 +420,8 @@ def build_config(
         brain = config["brain_model_config"]
         decoder = config_utils.merge(brain["decoder"], overlay["decoder"])
         brain["decoders"] = {m: copy.deepcopy(decoder) for m in stim_tokenizers}
-    config = config_utils.merge(config, overrides or {})
+    patches = overrides if isinstance(overrides, tuple) else (overrides or {},)
+    config = config_utils.merge(config, *patches)
     config["callbacks"] = [
         {"name": name, **callback} for name, callback in config["callbacks"].items()
     ]
@@ -469,8 +473,8 @@ def grid_configs(name: str, overrides: tp.Mapping[str, tp.Any] | None = None) ->
     for run in grid["runs"]:
         run = dict(run)
         own = run.pop("overrides", {})
-        merged = {**grid.get("overrides", {}), **own, **(overrides or {})}
-        configs.append(build_config(**run, group=grid["group"], overrides=merged))
+        layers = (grid.get("overrides", {}), own, overrides or {})
+        configs.append(build_config(**run, group=grid["group"], overrides=layers))
     return configs
 
 

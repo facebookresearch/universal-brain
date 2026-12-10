@@ -145,6 +145,47 @@ def test_grids() -> None:
         assert data["sampling"]["train_samples"] == 3000 * batch, batch
 
 
+def test_grid_cli_override_preserves_callback_settings() -> None:
+    configs = launch.main(
+        [
+            "--grid",
+            "scaling",
+            "--print",
+            "callbacks.EpochCheckpoint={weights_only: false}",
+        ]
+    )
+    for config in configs:
+        callbacks = {c["name"]: c for c in config["callbacks"]}
+        assert callbacks["EpochCheckpoint"] == {
+            "name": "EpochCheckpoint",
+            "every_n_epochs": 5,
+            "weights_only": False,
+        }
+
+
+def test_grid_override_operations(monkeypatch: pytest.MonkeyPatch) -> None:
+    grid = {
+        "group": "test",
+        "overrides": {
+            "optim.optimizer.kwargs.weight_decay": 0.1,
+            "callbacks.ReconstructionMonitor": "=delete=",
+        },
+        "runs": [
+            {
+                "devices": ["eeg"],
+                "overrides": {
+                    "optim.optimizer": {"=replace=": True, "name": "AdamW", "lr": 0.01},
+                },
+            }
+        ],
+    }
+    monkeypatch.setattr(launch, "grids", lambda: {"test": grid})
+    overrides = config_utils.parse_overrides(["optim.optimizer={lr: 0.02}"])
+    (config,) = launch.grid_configs("test", overrides)
+    assert config["optim"]["optimizer"] == {"name": "AdamW", "lr": 0.02}
+    assert config["callbacks"] == []
+
+
 def test_callbacks_by_name() -> None:
     overrides = {
         "callbacks.ReconstructionMonitor.modality": "meg",
