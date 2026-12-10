@@ -192,6 +192,25 @@ def test_wsd_cooldown(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         launch.launch(branch, resume_from=checkpoint)
 
 
+@pytest.mark.parametrize(
+    "options,named",
+    [
+        (["--size", "xtiny"], "--size"),
+        (["--size", "base"], "--size"),  # the default value, given
+        (["--devices", "meg", "--stim", "separate"], "--devices, --stim"),
+        (["--no-balance-datasets"], "--balance-datasets"),
+        (["--balance-datasets"], "--balance-datasets"),
+        (["--highgamma", "--group", "mine"], "--highgamma, --group"),
+    ],
+)
+def test_grid_rejects_run_options(
+    options: list[str], named: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    with pytest.raises(SystemExit):
+        launch.main(["--grid", "scaling", *options, "--print"])
+    assert f"{named} would be ignored" in capsys.readouterr().err
+
+
 def _run_folder(config: dict[str, tp.Any]) -> Path:
     return Path("/runs") / config["wandb_config"]["name"]
 
@@ -718,3 +737,10 @@ def test_neuralbench_yamls_preprocess_as_the_pretraining(device: str) -> None:
         assert {key: positions.get(key, {}) for key in PLACEMENT_KEYS} == {
             key: pretrained.get(key) or {} for key in PLACEMENT_KEYS
         }
+
+
+def test_run_options_defaults() -> None:
+    (config,) = launch.main(["--devices", "eeg", "--print"])
+    assert config == launch.build_config(["eeg"])
+    (config,) = launch.main(["--devices", "eeg", "--size", "xtiny", "--print"])
+    assert config == launch.build_config(["eeg"], size="xtiny")
