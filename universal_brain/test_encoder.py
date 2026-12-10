@@ -443,3 +443,23 @@ def test_models_are_sizes_or_local_checkpoints(tmp_path: Path) -> None:
         for model in ("large", "hf://facebook/universal-brain-tiny", tmp_path / "x"):
             with pytest.raises(ValueError, match="must be one of"):
                 load(model, device="eeg")
+
+
+def test_local_paths_named_after_a_size_are_not_hub_models(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    for load in (load_encoder, load_processor):
+        with pytest.raises(ValueError, match="must be one of"):
+            load(Path("./tiny"), device="eeg")
+    local = Path("tiny")
+    local.mkdir()
+    (local / "config.json").write_text("{}", encoding="utf8")
+    for model in (Path("./tiny"), Path("tiny"), "./tiny"):
+        assert resolve(model) == (local, None)
+    assert resolve("tiny") == ("hf://facebook/universal-brain-tiny", None)
+    with pytest.raises(ValueError, match="released sizes only"):
+        resolve(Path("./tiny"), "v0.1")
+    (tmp_path / "config.yaml").write_text("{}", encoding="utf8")
+    (ckpt := Path("base")).touch()
+    assert resolve(Path("./base")) == (ckpt, Path("config.yaml"))

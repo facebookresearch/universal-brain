@@ -34,7 +34,7 @@ def resolve(
     a size, from the Hub at ``revision``; a local copy of a release (a folder with its
     ``config.json`` and ``model.safetensors``); or a pretraining run's checkpoint, with
     the ``config.yaml`` of its run folder."""
-    if str(model) in SIZES:
+    if isinstance(model, str) and model in SIZES:
         hub = f"hf://facebook/universal-brain-{model}"
         return hub + (f"@{revision}" if revision else ""), None
     path = Path(model).expanduser()
