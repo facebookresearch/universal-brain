@@ -93,6 +93,7 @@ class Processor:
                 starts = [0.0]
             if duration is None:
                 duration = event.duration
+            _check_windows(starts, duration, event)
             x = torch.stack(
                 [self.neuro(event, event.start + s, duration) for s in starts]
             )
@@ -101,6 +102,33 @@ class Processor:
                 positions = self.positions(event, event.start, duration)
                 inputs["channel_positions"] = positions.expand(len(x), -1, -1)
         return inputs
+
+
+def _check_windows(
+    starts: tp.Sequence[float], duration: float, event: ns.events.etypes.Event
+) -> None:
+    """Raise if no window is asked for, or if a window of ``duration`` seconds at one of
+    ``starts`` does not lie within the recording of ``event``: the extractor would fill
+    what lies outside with zeros, e.g. for starts given in samples rather than seconds."""
+    if len(starts) == 0:
+        raise ValueError("starts is empty: give at least one window start")
+    if duration <= 0:
+        raise ValueError(f"duration must be positive, got {duration}")
+    tolerance = 0.5 / event.frequency if event.frequency else 0.0  # half a sample
+    outside = [
+        float(s)
+        for s in starts
+        if s < -tolerance or s + duration > event.duration + tolerance
+    ]
+    if outside:
+        shown = ", ".join(f"{s:g}" for s in outside[:5])
+        more = ", ..." if len(outside) > 5 else ""
+        raise ValueError(
+            f"{len(outside)} of {len(starts)} windows of {duration:g} s do not lie "
+            f"within the recording (0 to {event.duration:g} s), and would be "
+            f"zero-filled: starts {shown}{more}. starts are in seconds from the first "
+            "sample of the recording"
+        )
 
 
 def load_processor(
