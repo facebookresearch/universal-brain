@@ -58,3 +58,22 @@ def test_processor_windows_outside_the_recording(
 ) -> None:
     with pytest.raises(ValueError, match=match):
         _processor()(_raw(), starts=starts, duration=duration)
+
+
+def test_processor_windows_with_an_offset() -> None:
+    # as the fMRI and fNIRS extractors, which read each window 5 s after its start
+    tokenizer = launch.build_config(["eeg"], size="xtiny")["brain_model_config"]
+    eeg = tokenizer["tokenizers"]["eeg"]
+    eeg["extractor"]["offset"] = 5.0
+    processor = Processor.from_tokenizer(eeg)
+    raw = _raw()
+    whole = processor(raw)["x"]  # the whole recording: read from 0 to 60 s
+    assert whole.shape == (1, len(NAMES), 60 * 200)
+    assert not (whole[0] == 0).all(0).any()
+    first = processor(raw, starts=[-5.0], duration=2.0)["x"]  # read from 0 to 2 s
+    torch.testing.assert_close(first, whole[:, :, :400])
+    last = processor(raw, starts=[53.0], duration=2.0)["x"]  # read from 58 to 60 s
+    torch.testing.assert_close(last, whole[:, :, -400:])
+    for starts in ([54.0], [-6.0]):  # read up to 61 s, from -1 s
+        with pytest.raises(ValueError, match="read 5 s after their start"):
+            processor(raw, starts=starts, duration=2.0)

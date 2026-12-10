@@ -58,13 +58,16 @@ class Processor:
         starts: tp.Sequence[float] | None = None,
         duration: float | None = None,
     ) -> dict[str, torch.Tensor]:
-        """Windows of ``duration`` seconds (by default, the whole recording) at ``starts``
-        (seconds from the first sample of ``recording``, a file MNE reads or a CIFTI
-        dtseries for fMRI; by default, ``[0.0]``) as the keyword arguments of the encoder:
-        ``x`` (windows, channels, samples) and, but for fMRI, ``channel_positions``
-        (windows, channels, features). Each window must lie within the recording (within
-        half a sample): one that does not raises a ``ValueError``, as its samples outside
-        the recording would be zeros."""
+        """Windows of ``duration`` seconds at ``starts`` (seconds from the first sample
+        of ``recording``, a file MNE reads or a CIFTI dtseries for fMRI; by default,
+        ``[0.0]``) as the keyword arguments of the encoder: ``x`` (windows, channels,
+        samples) and, but for fMRI, ``channel_positions`` (windows, channels, features).
+
+        The extractor reads each window ``offset`` seconds after its start (fMRI and
+        fNIRS: 5 s), and what it reads must lie within the recording, within half a
+        sample: a window that does not raises a ``ValueError``, as its samples outside
+        the recording would be zeros. Without ``duration``, one window reads the whole
+        recording (it starts at ``-offset``)."""
         if isinstance(recording, mne.io.BaseRaw):
             if self.neuro.event_types == "Fnirs":
                 raise TypeError(
@@ -90,11 +93,16 @@ class Processor:
                 extra={"study": STUDY},
                 **fields,
             )
-            if starts is None:
+            # the extractor reads each window offset seconds after its start (fMRI and
+            # fNIRS: 5 s, the haemodynamic delay)
+            offset = getattr(self.neuro, "offset", None) or 0.0
+            if duration is None:  # the whole recording, read from its first sample
+                starts, duration = [-offset], event.duration
+            elif starts is None:
                 starts = [0.0]
-            if duration is None:
-                duration = event.duration
-            _check_windows(starts, duration, event)  # before the preprocessing
+            # half a sample of the extractor's output, or else of the recording
+            frequency = getattr(self.neuro, "frequency", None) or event.frequency
+            _check_windows(starts, duration, event, offset, frequency)  # before reading
             self.neuro.prepare([event])
             x = torch.stack(
                 [self.neuro(event, event.start + s, duration) for s in starts]
@@ -107,26 +115,33 @@ class Processor:
 
 
 def _check_windows(
-    starts: tp.Sequence[float], duration: float, event: ns.events.etypes.Event
+    starts: tp.Sequence[float],
+    duration: float,
+    event: ns.events.etypes.Event,
+    offset: float = 0.0,
+    frequency: float | None = None,
 ) -> None:
     """Raise if no window is asked for, or if a window of ``duration`` seconds at one of
-    ``starts`` does not lie within the recording of ``event``: the extractor would fill
-    what lies outside with zeros, e.g. for starts given in samples rather than seconds."""
+    ``starts``, read ``offset`` seconds later, does not lie within the recording of
+    ``event``: the extractor would fill what lies outside with zeros, e.g. for starts
+    given in samples rather than seconds. Windows may overflow by half a sample at
+    ``frequency``."""
     if len(starts) == 0:
         raise ValueError("starts is empty: give at least one window start")
     if duration <= 0:
         raise ValueError(f"duration must be positive, got {duration}")
-    tolerance = 0.5 / event.frequency if event.frequency else 0.0  # half a sample
+    tolerance = 0.5 / frequency if frequency else 0.0
     outside = [
         float(s)
         for s in starts
-        if s < -tolerance or s + duration > event.duration + tolerance
+        if s + offset < -tolerance or s + offset + duration > event.duration + tolerance
     ]
     if outside:
         shown = ", ".join(f"{s:g}" for s in outside[:5])
         more = ", ..." if len(outside) > 5 else ""
+        read = f", read {offset:g} s after their start," if offset else ""
         raise ValueError(
-            f"{len(outside)} of {len(starts)} windows of {duration:g} s do not lie "
+            f"{len(outside)} of {len(starts)} windows of {duration:g} s{read} do not lie "
             f"within the recording (0 to {event.duration:g} s) and would be zero-filled "
             f"(starts {shown}{more}): starts are in seconds from the first sample of the "
             "recording"
