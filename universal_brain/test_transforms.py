@@ -177,6 +177,49 @@ def test_mark_test_stimuli_holdout_valid() -> None:
         assert (out.neuralbench_split == "test").sum() == held
 
 
+def test_mark_test_stimuli_holdout_valid_keeps_within_subject_val() -> None:
+    # test is split by subject, while val is split within the remaining subjects
+    rows = [
+        dict(type="Fmri", start=0.0, duration=10.0, timeline="t0",
+             subject="Test2025/0", split="test"),
+        dict(type="Fmri", start=0.0, duration=10.0, timeline="t1a",
+             subject="Test2025/1", split="train"),
+        dict(type="Fmri", start=10.0, duration=10.0, timeline="t1b",
+             subject="Test2025/1", split="val"),
+        dict(type="Fmri", start=0.0, duration=10.0, timeline="t2a",
+             subject="Test2025/2", split="train"),
+        dict(type="Fmri", start=10.0, duration=10.0, timeline="t2b",
+             subject="Test2025/2", split="val"),
+    ]  # fmt: skip
+    events = pd.DataFrame(rows).assign(study="Test2025")
+    steps = {"split": {"name": "QueryEvents", "query": "type == type"}}
+    out = transforms.MarkTestStimuli(steps=steps, trigger="Fmri", holdout_valid=True)(
+        events
+    )
+    marked = out.loc[out.neuralbench_split == "test"]
+    assert set(marked.subject) == {"Test2025/0"}
+
+
+def test_mark_test_stimuli_overlapping_test_triggers() -> None:
+    # a long test trigger overlapping an intervening train trigger and shorter test one
+    rows = [
+        dict(type="Eeg", start=0.0, duration=120.0, split="train"),
+        dict(type="Sentence", start=0.0, duration=100.0, split="test"),
+        dict(type="Sentence", start=10.0, duration=10.0, split="train"),
+        dict(type="Sentence", start=30.0, duration=10.0, split="test"),
+        dict(type="Word", start=50.0, duration=1.0, text="inside", split="train"),
+        dict(type="Word", start=110.0, duration=1.0, text="outside", split="train"),
+    ]
+    events = pd.DataFrame(rows).assign(
+        timeline="a", subject="Test2025/0", study="Test2025"
+    )
+    steps = {"split": {"name": "QueryEvents", "query": "type == type"}}
+    out = transforms.MarkTestStimuli(steps=steps, trigger="Sentence")(events)
+    words = out.loc[out.type == "Word"].set_index("text")
+    assert words.loc["inside", "neuralbench_split"] == "test"
+    assert pd.isna(words.loc["outside", "neuralbench_split"])
+
+
 def test_mark_test_stimuli_windows_of_strided_segments() -> None:
     rows = [dict(type="Eeg", start=0.0, duration=100.0, timeline="a")]
     rows += [
@@ -449,6 +492,24 @@ def test_mark_sibling_test_by_participant(monkeypatch) -> None:
     )
     no_valid = mark.model_copy(update={"holdout_valid": False})(events)
     assert no_valid.neuralbench_split.eq("test").sum() < len(marked)
+
+
+def test_mark_sibling_test_holdout_valid_keeps_within_subject_val(monkeypatch) -> None:
+    sibling = _sibling_events(["s0", "s1", "s2"], "Sib2025")
+    sibling["split"] = "train"
+    sibling.loc[sibling.subject == "Sib2025/s0", "split"] = "test"
+    sibling.loc[
+        sibling.subject.isin(["Sib2025/s1", "Sib2025/s2"]) & (sibling.start >= 5.0),
+        "split",
+    ] = "val"
+    _use_sibling(monkeypatch, sibling)
+    steps = {"split": {"name": "QueryEvents", "query": "type == type"}}
+    mark = transforms.MarkSiblingTest(
+        steps=steps, trigger="Stimulus", study="Sib2025", path="/x", holdout_valid=True
+    )
+    out = mark(_here(["s0", "s1", "s2"]))
+    marked = out.loc[out.neuralbench_split == "test"]
+    assert set(marked.subject) == {"Here2025/s0"}
 
 
 def test_mark_sibling_test_with_an_id_map(monkeypatch) -> None:

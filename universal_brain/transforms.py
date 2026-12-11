@@ -67,8 +67,20 @@ class DropSharedSubjects(EventsTransform):
         return events.loc[~dropped]
 
 
+def _merge_spans(starts: np.ndarray, stops: np.ndarray) -> np.ndarray:
+    """Sorted, disjoint ``(n, 2)`` union of the sorted ``[start, stop]`` intervals."""
+    spans: list[list[float]] = []
+    for start, stop in zip(starts, stops):
+        if spans and start <= spans[-1][1]:
+            spans[-1][1] = max(spans[-1][1], stop)
+        else:
+            spans.append([start, stop])
+    return np.array(spans, dtype=float).reshape(-1, 2)
+
+
 def _test_runs(triggers: pd.DataFrame) -> dict[str, np.ndarray]:
-    """Per timeline, the ``(n, 2)`` spans of consecutive test triggers."""
+    """Per timeline, the sorted, disjoint ``(n, 2)`` spans of consecutive test
+    triggers."""
     runs: dict[str, np.ndarray] = {}
     for timeline, df in triggers.groupby("timeline", sort=False):
         df = df.sort_values("start", kind="stable")
@@ -78,11 +90,10 @@ def _test_runs(triggers: pd.DataFrame) -> dict[str, np.ndarray]:
         run = np.cumsum(np.r_[True, test[1:] != test[:-1]])
         starts = df.start.to_numpy()
         stops = starts + df.duration.to_numpy()
-        runs[timeline] = np.array(
-            [
-                (starts[run == r].min(), stops[run == r].max())
-                for r in np.unique(run[test])
-            ]
+        run_ids = np.unique(run[test])
+        runs[timeline] = _merge_spans(
+            np.array([starts[run == r].min() for r in run_ids]),
+            np.array([stops[run == r].max() for r in run_ids]),
         )
     return runs
 
@@ -98,13 +109,7 @@ def _union(events: pd.DataFrame) -> np.ndarray:
     order = np.argsort(events.start.to_numpy(), kind="stable")
     starts = events.start.to_numpy()[order]
     stops = starts + events.duration.to_numpy()[order]
-    spans: list[list[float]] = []
-    for start, stop in zip(starts, stops):
-        if spans and start <= spans[-1][1]:
-            spans[-1][1] = max(spans[-1][1], stop)
-        else:
-            spans.append([start, stop])
-    return np.array(spans, dtype=float).reshape(-1, 2)
+    return _merge_spans(starts, stops)
 
 
 def _within(events: pd.DataFrame, runs: dict[str, np.ndarray]) -> np.ndarray:
@@ -206,7 +211,11 @@ class MarkTestStimuli(EventsTransform):
             logger.warning("No test %s in %s", self.trigger, list(self.steps))
             return events
         splits_subjects = self._splits_subjects(triggers)
-        if splits_subjects and self.holdout_valid:
+        if (
+            splits_subjects
+            and self.holdout_valid
+            and self._splits_subjects(triggers, ("val",))
+        ):
             test = triggers.loc[triggers.split.isin(["test", "val"])]
         marked = np.zeros(len(events), dtype=bool)
         marked[_rows(test)] = True
@@ -337,15 +346,17 @@ class MarkTestStimuli(EventsTransform):
         return all(as_text(x) == as_text(y) for x, y in zip(before, after))
 
     @staticmethod
-    def _splits_subjects(triggers: pd.DataFrame) -> bool:
-        """Whether the split holds out whole subjects: there are test and other
-        triggers, and no subject has both."""
+    def _splits_subjects(
+        triggers: pd.DataFrame, splits: tp.Sequence[str] = ("test",)
+    ) -> bool:
+        """Whether ``splits`` holds out whole subjects: there are triggers in and out
+        of ``splits``, and no subject has both."""
         if "subject" not in triggers.columns:
             return False
-        is_test = triggers.split == "test"
-        if is_test.all() or not is_test.any():
+        held = triggers.split.isin(splits)
+        if held.all() or not held.any():
             return False
-        return bool((is_test.groupby(triggers.subject).nunique() == 1).all())
+        return bool((held.groupby(triggers.subject).nunique() == 1).all())
 
     @staticmethod
     def _spans_test(events: pd.DataFrame, test: pd.DataFrame) -> np.ndarray:
@@ -540,7 +551,8 @@ class MarkSiblingTest(MarkTestStimuli):
             msg = f"Sibling {self.study} splits by participant: other persons here share"
             raise ValueError(f"{msg} only its test stimuli, which need a key column")
         if by_subject and self.participants:
-            held = ["test", "val"] if self.holdout_valid else ["test"]
+            hold_val = self.holdout_valid and self._splits_subjects(triggers, ("val",))
+            held = ["test", "val"] if hold_val else ["test"]
             ids = set(self._here(triggers.subject[triggers.split.isin(held)]).dropna())
             here = _participants(events.subject, self.numeric_ids)
             marked = here.isin(ids).to_numpy() & (events.type != "TestWindow").to_numpy()
