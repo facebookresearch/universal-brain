@@ -96,6 +96,15 @@ class Processor:
             x = torch.stack(
                 [self.neuro(event, event.start + s, duration) for s in starts]
             )
+            # The EEG and MEG extractors leave fill_non_finite unset, so one bad segment
+            # would otherwise spread through the filter and poison every window silently.
+            if self.neuro.event_types != "Fmri":
+                channels = torch.where(~torch.isfinite(x).all(dim=(0, 2)))[0].tolist()
+                if channels:
+                    raise ValueError(
+                        f"Non-finite samples in channel(s) {channels} of the recording; "
+                        "fix those channels or drop them before processing"
+                    )
             inputs = {"x": x.float()}
             if self.positions is not None:
                 positions = self.positions(event, event.start, duration)
