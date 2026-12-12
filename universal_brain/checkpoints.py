@@ -20,6 +20,8 @@ from neuraltrain.pretrain import (  # noqa: F401  (registers the components)
 )
 from tqdm.auto import tqdm
 
+from ._no_flash import use_sdpa_without_flash
+
 __all__ = ["SIZES", "load_encoder"]
 
 Size = tp.Literal["xtiny", "tiny", "small", "base"]
@@ -131,7 +133,10 @@ def load_encoder(
     from the Hugging Face Hub on first use (at ``revision`` if given), or a local
     checkpoint (:func:`resolve`). Without gradients, it takes inputs on any device and
     returns its tokens there, moving one sub-batch at a time to its own device, with a
-    progress bar over sub-batches unless ``progress`` is False."""
+    progress bar over sub-batches unless ``progress`` is False. On a torch build without
+    FlashAttention (the Windows CUDA wheels), its attention runs on
+    ``scaled_dot_product_attention`` on every device."""
     checkpoint, config = resolve(model, revision)
     loaded = encoder.load_encoder(checkpoint, config, device=device)
+    use_sdpa_without_flash(loaded)
     return on_device(loaded, progress=progress)
