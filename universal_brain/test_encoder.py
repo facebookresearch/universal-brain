@@ -12,6 +12,7 @@ import pytest
 import torch
 import yaml
 from neuralset.extractors import MegChannelPositions, Pulse
+from neuraltrain.models._titan import Attention
 from neuraltrain.models.transformer import TitanTransformer
 from neuraltrain.pretrain.encoder import (
     checkpoint_activations,
@@ -24,6 +25,7 @@ from neuraltrain.pretrain.tokenizer import Tokenizer
 from neuraltrain.pretrain.utils import FeatureSpec
 
 from . import launch
+from ._no_flash import use_sdpa_without_flash
 from .checkpoints import load_encoder, on_device, resolve
 from .processor import load_processor
 
@@ -423,6 +425,50 @@ def test_on_device_encoders_keep_the_tokens_and_the_budget(
     with torch.no_grad():
         expected = fmri(x := torch.randn(3, 8, 5))
         torch.testing.assert_close(on_device(fmri, progress=False)(x), expected)
+
+
+def _on_varlen(module: torch.nn.Module) -> int:
+    """The number of attention modules of ``module`` on the varlen (flash) path."""
+    return sum(isinstance(m, Attention) and m.varlen for m in module.modules())
+
+
+def test_attention_runs_on_sdpa_without_flash_attention(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    flash = "is_flash_attention_available"
+    wrapper = _time_patched_wrapper().eval()
+    layers = _on_varlen(wrapper)
+    assert layers  # heads of 16 dimensions: on the varlen path
+    x, positions = torch.randn(2, 4, 15), torch.randn(2, 4, 8)
+    with torch.no_grad():
+        expected = wrapper(x, channel_positions=positions)
+    monkeypatch.setattr(torch.backends.cuda, flash, lambda: True)
+    assert use_sdpa_without_flash(wrapper) == 0
+    assert _on_varlen(wrapper) == layers
+    monkeypatch.setattr(torch.backends.cuda, flash, lambda: False)  # Windows wheels
+    assert use_sdpa_without_flash(wrapper) == layers
+    assert not _on_varlen(wrapper)
+    assert use_sdpa_without_flash(wrapper) == 0  # none left to switch
+    with torch.no_grad():
+        torch.testing.assert_close(wrapper(x, channel_positions=positions), expected)
+
+
+def test_loaded_encoders_run_on_sdpa_without_flash_attention(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, model = _fmri_model()
+    config = tmp_path / "config.yaml"
+    brain = {"brain_model_config": _fmri_brain_config()}
+    config.write_text(yaml.dump(brain), encoding="utf8")
+    checkpoint = tmp_path / "best.ckpt"
+    state = {f"model.{key}": value for key, value in model.state_dict().items()}
+    build_args = {"feature_specs": {"neuro": _FMRI_SPEC}}
+    torch.save({"model_build_args": build_args, "state_dict": state}, checkpoint)
+    flash = "is_flash_attention_available"
+    monkeypatch.setattr(torch.backends.cuda, flash, lambda: True)
+    assert _on_varlen(load_encoder(checkpoint, device="fmri"))
+    monkeypatch.setattr(torch.backends.cuda, flash, lambda: False)
+    assert not _on_varlen(load_encoder(checkpoint, device="fmri"))
 
 
 def test_models_are_sizes_or_local_checkpoints(tmp_path: Path) -> None:
