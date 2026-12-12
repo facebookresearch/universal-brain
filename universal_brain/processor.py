@@ -6,6 +6,7 @@
 
 import tempfile
 import typing as tp
+import warnings
 from pathlib import Path
 
 import mne
@@ -99,8 +100,28 @@ class Processor:
             inputs = {"x": x.float()}
             if self.positions is not None:
                 positions = self.positions(event, event.start, duration)
+                _warn_unpositioned(positions)
                 inputs["channel_positions"] = positions.expand(len(x), -1, -1)
         return inputs
+
+
+def _warn_unpositioned(positions: torch.Tensor) -> None:
+    """Warn of the channels without a position: their rows hold the padding value of
+    the position extractors, so the encoder takes them for padding channels and
+    returns zero tokens for them, which also count in a mean over the tokens. (A
+    recording without any position is encoded with the unknown-position code
+    instead, and iEEG and fNIRS encode a missing position as unknown.)"""
+    invalid = (positions == ns.extractors.ChannelPositions.INVALID_VALUE).all(dim=-1)
+    if invalid.any():
+        rows = invalid.nonzero().flatten().tolist()
+        warnings.warn(
+            f"{len(rows)} of {len(invalid)} channels have no position (rows {rows} of "
+            "x): the encoder reads them as padding and returns zero tokens for them. "
+            "Set the recording's montage (e.g. raw.set_montage) with names that match "
+            "its channels.",
+            # point at the caller's line, also through the call made for a Raw
+            skip_file_prefixes=(str(Path(__file__).parent),),
+        )
 
 
 def load_processor(
