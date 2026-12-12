@@ -5,6 +5,7 @@
 # LICENSE file in the root directory of this source tree.
 
 import json
+import logging
 import math
 import typing as tp
 from pathlib import Path
@@ -718,3 +719,20 @@ def test_neuralbench_yamls_preprocess_as_the_pretraining(device: str) -> None:
         assert {key: positions.get(key, {}) for key in PLACEMENT_KEYS} == {
             key: pretrained.get(key) or {} for key in PLACEMENT_KEYS
         }
+
+
+def test_device_without_installed_studies_is_named(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    read_device = launch.read_device
+
+    def no_ieeg_study(device: str, dataset: str) -> tp.Any:
+        section, studies = read_device(device, dataset)
+        return section, {} if device == "ieeg" else studies
+
+    monkeypatch.setattr(launch, "read_device", no_ieeg_study)
+    with caplog.at_level(logging.WARNING, logger=launch.LOGGER.name):
+        launch.build_config(["eeg"])
+        assert "has no" not in caplog.text
+        launch.build_config(["eeg", "ieeg"])
+    assert "ieeg: none of its base studies is installed" in caplog.text

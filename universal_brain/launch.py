@@ -252,6 +252,13 @@ def build_config(
     tied: dict[str, str] = {}  # extra tokenizer -> its device
     for device in names:
         section, studies_by_device[device] = copy.deepcopy(read_device(device, dataset))
+        if not studies_by_device[device]:  # all skipped by installed_studies
+            LOGGER.warning(
+                "%s: none of its %s studies is installed, so the run has no %s data",
+                device,
+                dataset,
+                device,
+            )
         patches = section.pop("patches", {})
         if fmri_patches in patches:
             section["tokenizer"] = config_utils.merge(
