@@ -27,6 +27,13 @@ Device = tp.Literal["eeg", "meg", "ieeg", "fmri", "fnirs"]
 SIZES: tuple[str, ...] = tp.get_args(Size)
 
 
+def check_device(device: str) -> None:
+    """Raise a ValueError unless ``device`` is one of :data:`Device`."""
+    devices = tp.get_args(Device)
+    if device not in devices:
+        raise ValueError(f"device must be one of {', '.join(devices)}; got {device!r}")
+
+
 def resolve(
     model: str | Path, revision: str | None = None
 ) -> tuple[str | Path, Path | None]:
@@ -132,6 +139,7 @@ def load_encoder(
     checkpoint (:func:`resolve`). Without gradients, it takes inputs on any device and
     returns its tokens there, moving one sub-batch at a time to its own device, with a
     progress bar over sub-batches unless ``progress`` is False."""
+    check_device(device)
     checkpoint, config = resolve(model, revision)
     loaded = encoder.load_encoder(checkpoint, config, device=device)
     return on_device(loaded, progress=progress)
