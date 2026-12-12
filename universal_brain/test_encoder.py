@@ -443,3 +443,10 @@ def test_models_are_sizes_or_local_checkpoints(tmp_path: Path) -> None:
         for model in ("large", "hf://facebook/universal-brain-tiny", tmp_path / "x"):
             with pytest.raises(ValueError, match="must be one of"):
                 load(model, device="eeg")
+
+
+def test_devices_are_checked_before_loading() -> None:
+    for load in (load_encoder, load_processor):
+        for device in ("EEG", "seeg"):
+            with pytest.raises(ValueError, match="device must be one of"):
+                load("tiny", device=device)  # type: ignore[arg-type]

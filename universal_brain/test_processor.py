@@ -6,6 +6,7 @@
 
 import mne
 import numpy as np
+import pytest
 import torch
 
 from . import launch
@@ -25,3 +26,11 @@ def test_processor_windows() -> None:
     assert inputs["channel_positions"].shape == (2, len(names), 3)
     torch.testing.assert_close(inputs["x"][1], whole[0, :, 1100:1500])
     torch.testing.assert_close(processor(raw, duration=2.0)["x"], whole[:, :, :400])
+
+
+def test_fmri_processor_rejects_mne_raw() -> None:
+    tokenizer = launch.build_config(["fmri"], size="xtiny")["brain_model_config"]
+    processor = Processor.from_tokenizer(tokenizer["tokenizers"]["fmri"])
+    raw = mne.io.RawArray(np.zeros((2, 100)), mne.create_info(2, 1.0, "misc"))
+    with pytest.raises(TypeError, match="CIFTI dtseries"):
+        processor(raw)

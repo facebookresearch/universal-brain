@@ -14,7 +14,7 @@ import nibabel
 import torch
 from neuraltrain.pretrain import encoder
 
-from .checkpoints import Device, Size, resolve
+from .checkpoints import Device, Size, check_device, resolve
 
 __all__ = ["Processor", "load_processor"]
 
@@ -69,6 +69,11 @@ class Processor:
                     "fNIRS recordings are read from their file (.snirf, NIRx .hdr, "
                     "Hitachi .csv or Boxy .txt), not from an mne.io.Raw"
                 )
+            if self.neuro.event_types == "Fmri":
+                raise TypeError(
+                    "fMRI recordings are read from their CIFTI dtseries file, not from "
+                    "an mne.io.Raw"
+                )
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / "recording_raw.fif"
                 recording.save(path, verbose=False)
@@ -108,6 +113,7 @@ def load_processor(
 ) -> Processor:
     """The :class:`Processor` of the encoder that :func:`~.load_encoder` loads with the
     same arguments."""
+    check_device(device)
     checkpoint, config = resolve(model, revision)
     if config is None:
         experiment = encoder.read_release_config(checkpoint)
