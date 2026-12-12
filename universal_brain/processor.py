@@ -33,11 +33,24 @@ class Processor:
     ) -> None:
         self.neuro = neuro
         self.positions = positions
+        # (modification time, size) of each recording file when its preprocessing
+        # was cached, to tell a file rewritten at the same path
+        self._read: dict[str, tuple[int, int]] = {}
+
+    def _caches(self) -> list[tp.Any]:
+        """The in-memory caches of the extractors' preprocessed recordings (not those
+        with a cache folder, which this class leaves alone)."""
+        extractors: tuple[tp.Any, ...] = (self.neuro, self.positions)  # with infra
+        return [
+            e.infra.cache_dict
+            for e in extractors
+            if e is not None and e.infra.folder is None
+        ]
 
     @classmethod
     def from_tokenizer(cls, tokenizer: tp.Mapping[str, tp.Any]) -> "Processor":
         """The processor of a tokenizer config (``brain_model_config.tokenizers.<device>``),
-        which keeps each preprocessed recording in memory."""
+        which keeps each preprocessed recording in memory, until its file changes."""
         extractor = dict(tokenizer["extractor"], infra={"keep_in_ram": True})
         neuro = ns.extractors.BaseExtractor.model_validate(extractor)
         position = tokenizer["patchifiers"]["space"].get("position_extractor")
@@ -72,9 +85,24 @@ class Processor:
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / "recording_raw.fif"
                 recording.save(path, verbose=False)
-                return self(path, starts, duration)
+                before = [set(cache.keys()) for cache in self._caches()]
+                try:
+                    return self(path, starts, duration)
+                finally:  # the cache of a temporary file can never be read again
+                    for cache, keys in zip(self._caches(), before):
+                        for key in set(cache.keys()) - keys:
+                            del cache[key]
+                    self._read.pop(str(path.resolve()), None)
         if starts is not None and duration is None:
             raise ValueError(f"starts={starts} needs a duration")
+        file = str(Path(recording).resolve())
+        stat = Path(file).stat()
+        state = (stat.st_mtime_ns, stat.st_size)
+        if self._read.setdefault(file, state) != state:
+            # rewritten at the same path: the cached preprocessing is stale
+            for cache in self._caches():
+                cache.clear()
+            self._read = {file: state}
         fields: dict[str, tp.Any] = dict(start="auto")
         if self.neuro.event_types == "Fmri":
             step = nibabel.load(recording).header.get_axis(0).step  # TR, s
