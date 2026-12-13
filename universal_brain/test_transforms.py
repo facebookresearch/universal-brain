@@ -681,3 +681,50 @@ def test_pooled_task_holds_out_each_study(tmp_path, monkeypatch) -> None:
         assert "remove_neuralbench_test" in nimh
     finally:
         holdout.neuralbench_datasets.cache_clear()
+
+
+def test_mark_test_stimuli_all_test_triggers_holds_out_recordings() -> None:
+    """Regression test for #31: when all triggers belong to test, subject-level
+    holdout must still hold out those participants' entire recordings."""
+    rows = [
+        dict(type="Eeg", start=0.0, duration=100.0, timeline="t0", subject="Test2025/0"),
+        dict(type="Word", start=10.0, duration=0.5, timeline="t0", subject="Test2025/0", text="a", split="test"),
+        dict(type="Eeg", start=0.0, duration=100.0, timeline="t1", subject="Test2025/1"),
+        dict(type="Word", start=20.0, duration=0.5, timeline="t1", subject="Test2025/1", text="b", split="test"),
+        # An additional recording for a test participant with no trigger on it
+        dict(type="Eeg", start=0.0, duration=50.0, timeline="t2", subject="Test2025/0"),
+        # A non-test participant whose recording must stay unmarked
+        dict(type="Eeg", start=0.0, duration=100.0, timeline="t3", subject="Test2025/2"),
+    ]
+    events = pd.DataFrame(rows).assign(study="Test2025")
+    steps = {"split": {"name": "QueryEvents", "query": "type == type"}}
+    out = transforms.MarkTestStimuli(steps=steps, trigger="Word", window=(0.0, 2.0))(events)
+
+    assert "TestWindow" not in set(out.type), "whole recordings are held out, not windows"
+    held_subjects = set(out.loc[out.neuralbench_split == "test", "subject"])
+    assert held_subjects == {"Test2025/0", "Test2025/1"}
+    # Every recording of the test participants is marked as test
+    test_recordings = out.loc[(out.type == "Eeg") & (out.subject.isin(held_subjects))]
+    assert (test_recordings.neuralbench_split == "test").all()
+    assert len(test_recordings) == 3
+    # Unrelated participant stays untouched
+    other = out.loc[out.subject == "Test2025/2"]
+    assert other.neuralbench_split.isna().all()
+
+
+def test_mark_sibling_test_all_test_triggers(monkeypatch) -> None:
+    """Regression test for #31: MarkSiblingTest holds out shared participants'
+    recordings when all sibling triggers belong to the test split."""
+    sibling = _sibling_events(["01", "02"], "Sib2025")
+    sibling["split"] = "test"
+    _use_sibling(monkeypatch, sibling)
+    steps = {"split": {"name": "QueryEvents", "query": "type == type"}}
+    mark = transforms.MarkSiblingTest(
+        steps=steps, trigger="Stimulus", study="Sib2025", path="/x", numeric_ids=True
+    )
+    here = _here(["1", "2", "3"])
+    out = mark(here)
+    marked = out.loc[out.neuralbench_split == "test"]
+    assert set(marked.subject) == {"Here2025/1", "Here2025/2"}
+    assert set(marked.type) == {"Eeg", "Video"}
+    assert out.loc[out.subject == "Here2025/3", "neuralbench_split"].isna().all()

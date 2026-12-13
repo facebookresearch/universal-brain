@@ -338,12 +338,12 @@ class MarkTestStimuli(EventsTransform):
 
     @staticmethod
     def _splits_subjects(triggers: pd.DataFrame) -> bool:
-        """Whether the split holds out whole subjects: there are test and other
-        triggers, and no subject has both."""
+        """Whether the split holds out whole subjects: there are test triggers,
+        and no subject has both test and non-test triggers."""
         if "subject" not in triggers.columns:
             return False
         is_test = triggers.split == "test"
-        if is_test.all() or not is_test.any():
+        if not is_test.any():
             return False
         return bool((is_test.groupby(triggers.subject).nunique() == 1).all())
 
