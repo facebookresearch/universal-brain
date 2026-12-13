@@ -4,6 +4,7 @@
 # This source code is licensed under the license found in the
 # LICENSE file in the root directory of this source tree.
 
+import re
 import tempfile
 import typing as tp
 from pathlib import Path
@@ -19,6 +20,28 @@ from .checkpoints import Device, Size, resolve
 __all__ = ["Processor", "load_processor"]
 
 STUDY = "universal_brain.processor"
+
+_FILTER_TOO_LONG = re.compile(
+    r"\((?P<filter>[\d.]+) s FIR\) longer than the (?P<segment>[\d.]+) s"
+)
+
+
+def _short_recording_error(error: ValueError) -> ValueError | None:
+    """A clearer error for a recording too short for its preprocessing filter, or
+    ``None`` when ``error`` is not that failure. The extractor's message points at
+    ``on_filter_too_long``, an option ``Processor`` does not expose; what the caller
+    can act on is the minimum duration (for EEG and MEG the 0.1 Hz highpass needs a
+    33 s FIR, so the recording must be longer than 33 s)."""
+    match = _FILTER_TOO_LONG.search(str(error))
+    if match is None:
+        return None
+    return ValueError(
+        f"Recording is too short to preprocess: its longest contiguous segment is "
+        f"{match['segment']} s, but the {match['filter']} s filter used in "
+        f"pretraining needs a recording longer than {match['filter']} s "
+        f"(EEG and MEG recordings must be longer than 33 s). "
+        f"Original error: {error}"
+    )
 
 
 class Processor:
@@ -88,18 +111,24 @@ class Processor:
                 extra={"study": STUDY},
                 **fields,
             )
-            self.neuro.prepare([event])
-            if starts is None:
-                starts = [0.0]
-            if duration is None:
-                duration = event.duration
-            x = torch.stack(
-                [self.neuro(event, event.start + s, duration) for s in starts]
-            )
-            inputs = {"x": x.float()}
-            if self.positions is not None:
-                positions = self.positions(event, event.start, duration)
-                inputs["channel_positions"] = positions.expand(len(x), -1, -1)
+            try:
+                self.neuro.prepare([event])
+                if starts is None:
+                    starts = [0.0]
+                if duration is None:
+                    duration = event.duration
+                x = torch.stack(
+                    [self.neuro(event, event.start + s, duration) for s in starts]
+                )
+                inputs = {"x": x.float()}
+                if self.positions is not None:
+                    positions = self.positions(event, event.start, duration)
+                    inputs["channel_positions"] = positions.expand(len(x), -1, -1)
+            except ValueError as error:
+                short = _short_recording_error(error)
+                if short is None:
+                    raise
+                raise short from error
         return inputs
 
 
