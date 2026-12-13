@@ -18,6 +18,7 @@ import copy
 import importlib
 import logging
 import os
+import re
 import types
 import typing as tp
 from pathlib import Path
@@ -153,14 +154,27 @@ def read_yaml(path: str | Path) -> dict[str, tp.Any]:
     }
 
 
+class _OverrideLoader(yaml.SafeLoader):
+    """The safe loader, also reading ``1e-3`` as a float (YAML 1.1 needs ``1.0e-3``)."""
+
+
+_OverrideLoader.add_implicit_resolver(  # copies the resolvers: SafeLoader is unchanged
+    "tag:yaml.org,2002:float",
+    # the YAML 1.2 core schema float, with an exponent (and no underscore)
+    re.compile(r"^[-+]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)[eE][-+]?[0-9]+$"),
+    list("-+0123456789."),
+)
+
+
 def parse_overrides(items: tp.Iterable[str]) -> dict[str, tp.Any]:
-    """Command-line ``KEY=VALUE`` items as ``{KEY: VALUE}``, each VALUE read as YAML."""
+    """Command-line ``KEY=VALUE`` items as ``{KEY: VALUE}``, each VALUE read as YAML
+    (``1e-3`` as a float)."""
     overrides = {}
     for item in items:
         key, sep, value = item.partition("=")
         if not sep:
             raise ValueError(f"override {item!r} is not KEY=VALUE")
-        overrides[key] = yaml.safe_load(value)
+        overrides[key] = yaml.load(value, Loader=_OverrideLoader)  # noqa: S506 (safe)
     return overrides
 
 
