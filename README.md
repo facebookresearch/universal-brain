@@ -92,6 +92,8 @@ embedding = tokens.mean(dim=1)  # one vector per window, e.g. for a linear probe
 
 `x` (windows, channels, samples) and, except for fMRI, `channel_positions`; for iEEG and fNIRS, regions and types, where known, go in `channel_regions` and `channel_types`.
 
+As in pretraining, `load_processor` keeps the channels listed in `raw.info["bads"]`: drop them first (`raw.drop_channels(raw.info["bads"])`) to leave them out. An EEG recording without a montage gets all-zero `channel_positions`, which the encoder reads as unknown positions.
+
 | Device | Sampling | Filters | Scaling | Window | One token | Channel description |
 |:--|:--|:--|:--|:--|:--|:--|
 | EEG | 200 Hz | band-pass 0.1–75 Hz, notch 50 and 60 Hz | robust scaling per channel, clipped at ±20 | 8 s | 0.5 s of a channel | 3D position in MNI305, metres |
