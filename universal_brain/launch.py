@@ -57,8 +57,11 @@ def model_sizes() -> dict[str, dict[str, tp.Any]]:
 
 
 @functools.cache  # slow: its tags derive every study's NeuralBench holdout
-def read_device(device: str, dataset: str) -> tuple[dict[str, tp.Any], dict[str, tp.Any]]:
-    """``(device section, studies)`` of ``<device>.yaml`` for ``dataset``, shared
+def read_device(
+    device: str, dataset: str, exclusions: bool = False
+) -> tuple[dict[str, tp.Any], dict[str, tp.Any]]:
+    """``(device section, studies)`` of ``<device>.yaml`` for ``dataset``, with the
+    recordings of ``exclusions/<device>.yaml`` left out (``exclusions``), shared
     between calls: deep-copy them before editing."""
     template = config_utils.read_yaml(FOLDER / "defaults.yaml")["device"]
     config = config_utils.read_yaml(FOLDER / f"{device}.yaml")
@@ -72,7 +75,100 @@ def read_device(device: str, dataset: str) -> tuple[dict[str, tp.Any], dict[str,
     data = config_utils.merge(*layers)
     if "tokenizer" in data:
         section["tokenizer"] = config_utils.merge(section["tokenizer"], data["tokenizer"])
-    return section, installed_studies(device, data["studies"])
+    studies = data["studies"]
+    if exclusions:
+        every = config_utils.merge(*(v for v in datasets.values() if v is not None))
+        studies = excluded_studies(device, studies, _node_names(every["studies"]))
+    return section, installed_studies(device, studies)
+
+
+def _node_names(node: tp.Any) -> set[str]:
+    """Every ``name`` in ``node``, at any depth."""
+    names: set[str] = set()
+    stack = [node]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, dict):
+            if isinstance(item.get("name"), str):
+                names.add(item["name"])
+            stack.extend(item.values())
+        elif isinstance(item, list):
+            stack.extend(item)
+    return names
+
+
+def exclusion_query(entries: tp.Sequence[tp.Mapping[str, tp.Any]]) -> str | None:
+    """Study query keeping what none of ``entries`` drops (each: a ``reason`` and a
+    ``query`` on the study summary or exact ``timelines``); None if one drops all."""
+    parts = []
+    for entry in entries:
+        keys = set(entry)
+        drops = keys & {"query", "timelines", "all"}
+        if "reason" not in keys or len(drops) != 1 or keys - {"reason", *drops}:
+            raise ValueError(
+                f"an exclusion needs a reason and one of query, timelines, all: {entry}"
+            )
+        if entry.get("all"):
+            return None
+        if "query" in entry:
+            parts.append(entry["query"])
+        else:
+            parts.append(f"timeline in {sorted(entry['timelines'])!r}")
+    return "not (" + " or ".join(f"({part})" for part in parts) + ")"
+
+
+def _exclude(
+    node: dict[str, tp.Any], queries: tp.Mapping[str, str | None], found: set[str]
+) -> dict[str, tp.Any] | None:
+    """``node`` (as :func:`_prune`'s) with each study of ``queries`` restricted to its
+    query (None: the study left out)."""
+    if node["name"] == "Chain":
+        first = next(iter(node["steps"]))
+        kept = _exclude(node["steps"][first], queries, found)
+        return None if kept is None else {**node, "steps": {**node["steps"], first: kept}}
+    if node["name"] in ("ConcatStudies", "ConcatSteps"):
+        steps = {
+            key: kept
+            for key, step in node["steps"].items()
+            if (kept := _exclude(step, queries, found)) is not None
+        }
+        return {**node, "steps": steps} if steps else None
+    if node["name"] not in queries:
+        return node
+    found.add(node["name"])
+    query = queries[node["name"]]
+    if query is None:
+        return None
+    if node.get("query"):
+        query = f"({node['query']}) and {query}"
+    return {**node, "query": query}
+
+
+def excluded_studies(
+    device: str, studies: tp.Mapping[str, tp.Any], names: tp.Container[str] = ()
+) -> dict[str, tp.Any]:
+    """``studies`` without the recordings of ``exclusions/<device>.yaml`` (the
+    per-dataset audit of the pretraining corpus), whose studies must be among ``names``
+    (those of every dataset of ``<device>.yaml``)."""
+    path = FOLDER / "exclusions" / f"{device}.yaml"
+    if not path.exists():
+        return dict(studies)
+    queries = {
+        name: exclusion_query(entries)
+        for name, entries in (config_utils.read_yaml(path) or {}).items()
+    }
+    if names and (unknown := sorted(set(queries) - set(names))):
+        raise ValueError(
+            f"exclusions/{device}.yaml: not studies of {device}.yaml: {unknown}"
+        )
+    found: set[str] = set()
+    kept_studies = {
+        key: kept
+        for key, chain in studies.items()
+        if (kept := _exclude(chain, queries, found)) is not None
+    }
+    LOGGER.info("%s: exclusions applied to %d studies", device, len(found))
+    return kept_studies
 
 
 def _prune(
@@ -158,6 +254,7 @@ def run_name(
     decoder_depth: int | None = None,
     fmri_patches: str = DEFAULT_FMRI_PATCHES,
     highgamma: bool = False,
+    exclusions: bool = False,
 ) -> str:
     """W&B name and results subfolder of a run, e.g. ``eeg+meg-base-small`` or
     ``meg-base-base-stim_fused_20hz_shared-dec1``."""
@@ -168,7 +265,7 @@ def run_name(
         stim_part = [f"stim_{stim}_{frequency:g}hz{shared}"]
     depth = [f"dec{decoder_depth}"] if decoder_depth is not None else []
     patches = [fmri_patches] if fmri_patches != DEFAULT_FMRI_PATCHES else []
-    extra = ["highgamma"] if highgamma else []
+    extra = (["highgamma"] if highgamma else []) + (["excl"] if exclusions else [])
     return "-".join(
         ["+".join(devices), dataset, size, *stim_part, *depth, *patches, *extra]
     )
@@ -208,6 +305,7 @@ def build_config(
     balance_datasets: bool = True,
     fmri_patches: str = DEFAULT_FMRI_PATCHES,
     highgamma: bool = False,
+    exclusions: bool = False,
 ) -> dict[str, tp.Any]:
     """Config of one run on ``devices`` (several: a joint run); ``stim_decoder``: the
     stimulus tokens' own decoders (``separate``) or the neuro decoder (``shared``);
@@ -216,7 +314,8 @@ def build_config(
     ``highgamma``: the high-gamma envelope of each device whose yaml has a ``highgamma``
     block (``ieeg.yaml``) too, in a tokenizer of its own (``<device>_highgamma``) tied
     to the device's (``PretrainedModel.tied_modalities``), each sampling half of the
-    device's channels (the same number of tokens);
+    device's channels (the same number of tokens); ``exclusions``: without the
+    recordings of ``exclusions/<device>.yaml`` (duplicates, broken or junk recordings);
     ``overrides`` set callbacks by name (``callbacks.EpochCheckpoint``)."""
     unknown = sorted(set(devices) - set(DEVICES))
     if not devices or unknown:
@@ -251,7 +350,9 @@ def build_config(
     extra_tokenizers: dict[str, dict[str, tp.Any]] = {}
     tied: dict[str, str] = {}  # extra tokenizer -> its device
     for device in names:
-        section, studies_by_device[device] = copy.deepcopy(read_device(device, dataset))
+        section, studies_by_device[device] = copy.deepcopy(
+            read_device(device, dataset, exclusions)
+        )
         patches = section.pop("patches", {})
         if fmri_patches in patches:
             section["tokenizer"] = config_utils.merge(
@@ -376,6 +477,7 @@ def build_config(
                 decoder_depth,
                 fmri_patches,
                 highgamma,
+                exclusions,
             ),
         },
         "data": {
@@ -674,6 +776,12 @@ def main(argv: tp.Sequence[str] | None = None) -> list[dict[str, tp.Any]]:
         help="the high-gamma envelope too (ieeg: ieeg_highgamma), with the channels and "
         "masked patches of its device's tokens, each on half of the device's channels",
     )
+    parser.add_argument(
+        "--exclusions",
+        action="store_true",
+        help="without the recordings of configs/exclusions/<device>.yaml: duplicates, "
+        "broken or junk recordings found by the per-dataset audit of the corpus",
+    )
     parser.add_argument("--group", default="default", help="W&B group")
     parser.add_argument(
         "--cooldown",
@@ -724,6 +832,7 @@ def main(argv: tp.Sequence[str] | None = None) -> list[dict[str, tp.Any]]:
                 args.balance_datasets,
                 args.fmri_patches,
                 args.highgamma,
+                args.exclusions,
             )
         ]
     else:

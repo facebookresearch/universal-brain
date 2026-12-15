@@ -327,6 +327,50 @@ def test_extended_corpora() -> None:
     assert len(names) == len(set(names))
 
 
+def test_exclusions_name_studies_of_their_device() -> None:
+    for path in sorted((launch.FOLDER / "exclusions").glob("*.yaml")):
+        config = config_utils.read_yaml(launch.FOLDER / path.name)
+        layers = [layer for layer in config["datasets"].values() if layer is not None]
+        names = launch._node_names(config_utils.merge(*layers)["studies"])
+        entries = config_utils.read_yaml(path)
+        assert entries and not set(entries) - names, sorted(set(entries) - names)
+        for items in entries.values():
+            launch.exclusion_query(items)  # each: a reason and one way to select
+
+
+def test_exclusions() -> None:
+    queries = {
+        "A": launch.exclusion_query(
+            [
+                {"reason": "duplicate", "query": "subject == 'A/1'"},
+                {"reason": "flat", "timelines": ["A:subject=2"]},
+            ]
+        ),
+        "B": launch.exclusion_query([{"reason": "broken", "all": True}]),
+    }
+    chain = {
+        "name": "Chain",
+        "steps": {"study": {"name": "A", "query": "split == 'test'"}, "split": {}},
+    }
+    found: set[str] = set()
+    kept = launch._exclude(chain, queries, found)
+    assert kept is not None
+    assert kept["steps"]["study"]["query"] == (
+        "(split == 'test') and not ((subject == 'A/1') or (timeline in ['A:subject=2']))"
+    )
+    concat = {"name": "ConcatSteps", "steps": {"a": chain, "b": {"name": "B"}}}
+    kept = launch._exclude(concat, queries, found)
+    assert kept is not None and list(kept["steps"]) == ["a"]
+    assert launch._exclude({"name": "B"}, queries, found) is None
+    assert found == {"A", "B"}
+    with pytest.raises(ValueError, match="reason"):
+        launch.exclusion_query([{"query": "subject == 'A/1'"}])
+    with pytest.raises(ValueError, match="one of"):
+        launch.exclusion_query([{"reason": "r", "query": "q", "timelines": []}])
+    name = launch.run_name(["eeg"], "extended", "base", None, exclusions=True)
+    assert name == "eeg-extended-base-excl"
+
+
 def test_hcp_family_groups() -> None:
     meg = launch.build_config(["meg"], "extended")["data"]["study"]["steps"]
     for key in ("meg_hcpwm", "meg_hcpstorymath"):

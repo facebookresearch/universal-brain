@@ -1,0 +1,625 @@
+# Recordings left out of EEG pretraining: the per-dataset audit of the Universal Brain Model
+# Large corpus (Dec 2026). Each entry drops timelines of one study, by `query` (on the study
+# summary: its timeline keys, `subject` as <Study>/<id>, `timeline`) or by exact `timelines`.
+# `all: true` leaves the whole study out.
+Obeid2016Tueg:
+- reason: 'second IDs of TUAB/TUAR/TUEV patients: 22 recordings bit-identical to NeuralBench ones (LEAK)'
+  query: subject in ['Obeid2016Tueg/aaaaaapj', 'Obeid2016Tueg/aaaaaixf', 'Obeid2016Tueg/aaaaanno', 'Obeid2016Tueg/aaaaaoey', 'Obeid2016Tueg/aaaaaogh', 'Obeid2016Tueg/aaaaaqos', 'Obeid2016Tueg/aaaaaqtz', 'Obeid2016Tueg/aaaaarip', 'Obeid2016Tueg/aaaaarso', 'Obeid2016Tueg/aaaaarss', 'Obeid2016Tueg/aaaaarxi', 'Obeid2016Tueg/aaaaascm']
+- reason: 'the same EDF under two session numbers or patient IDs: the shorter copy (DUP)'
+  timelines:
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=109,prefix=None,session=s001,subject=aaaaaqee,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=009,prefix=None,session=s005,subject=aaaaabka,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=028,prefix=None,session=s004,subject=aaaaaeei,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=106,prefix=None,session=s002,subject=aaaaapsl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s005,subject=aaaaaqdp,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s005,subject=aaaaaqdp,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s006,subject=aaaaaqdp,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s006,subject=aaaaaqdp,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s009,subject=aaaaaqdp,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqoc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqog,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqom,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqon,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=112,prefix=None,session=s001,subject=aaaaaqpd,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=112,prefix=None,session=s005,subject=aaaaaqqp,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=112,prefix=None,session=s006,subject=aaaaaqqp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s001,subject=aaaaaqup,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s002,subject=aaaaaqtz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s007,subject=aaaaaqtl,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s013,subject=aaaaaqtx,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=114,prefix=None,session=s002,subject=aaaaaqxs,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s001,subject=aaaaarao,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s001,subject=aaaaarat,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s002,subject=aaaaarci,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s002,subject=aaaaardt,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s004,subject=aaaaardf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s004,subject=aaaaardf,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=116,prefix=None,session=s001,subject=aaaaargl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=117,prefix=None,session=s001,subject=aaaaarjb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=117,prefix=None,session=s001,subject=aaaaarjk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=118,prefix=None,session=s001,subject=aaaaarmb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=118,prefix=None,session=s001,subject=aaaaarmb,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=118,prefix=None,session=s003,subject=aaaaaroo,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=124,prefix=None,session=s001,subject=aaaaaskp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=124,prefix=None,session=s001,subject=aaaaaskp,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=057,prefix=None,session=s004,subject=aaaaaiov,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=124,prefix=None,session=s001,subject=aaaaaslt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=124,prefix=None,session=s001,subject=aaaaaslt,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=128,prefix=None,session=s001,subject=aaaaaszn,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s001,subject=aaaaathj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s001,subject=aaaaatjp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s003,subject=aaaaathn,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s004,subject=aaaaathu,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=132,prefix=None,session=s001,subject=aaaaatqu,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=133,prefix=None,session=s003,subject=aaaaatst,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=133,prefix=None,session=s003,subject=aaaaatst,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=133,prefix=None,session=s003,subject=aaaaatst,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=133,prefix=None,session=s003,subject=aaaaatst,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=135,prefix=None,session=s001,subject=aaaaaubd,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=135,prefix=None,session=s001,subject=aaaaaubd,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=135,prefix=None,session=s001,subject=aaaaaubd,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=149,prefix=None,session=s002,subject=aaaaawcc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=149,prefix=None,session=s002,subject=aaaaawcc,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=149,prefix=None,session=s002,subject=aaaaawcc,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=149,prefix=None,session=s002,subject=aaaaawcc,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=149,prefix=None,session=s003,subject=aaaaawcc,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=149,prefix=None,session=s003,subject=aaaaawcc,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s004,subject=aaaaaadi,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s004,subject=aaaaaadi,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s004,subject=aaaaaadi,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s004,subject=aaaaaadi,token_number=t008
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s004,subject=aaaaaadi,token_number=t009
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s005,subject=aaaaaadi,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s005,subject=aaaaaadi,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s005,subject=aaaaaadi,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s005,subject=aaaaaadi,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=000,prefix=None,session=s010,subject=aaaaaadi,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s003,subject=aaaaadez,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s004,subject=aaaaadez,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s006,subject=aaaaadez,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s006,subject=aaaaadez,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s006,subject=aaaaadez,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s007,subject=aaaaadez,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s007,subject=aaaaadez,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=021,prefix=None,session=s007,subject=aaaaadez,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s002,subject=aaaaaujk,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s003,subject=aaaaauit,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s003,subject=aaaaauit,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s003,subject=aaaaauit,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s003,subject=aaaaauit,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s004,subject=aaaaauit,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s007,subject=aaaaaujk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s007,subject=aaaaaujk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s007,subject=aaaaaujk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s005,subject=aaaaauzp,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s006,subject=aaaaauzp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s006,subject=aaaaauzp,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s006,subject=aaaaauzp,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s006,subject=aaaaauzp,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s006,subject=aaaaauzp,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s008,subject=aaaaavds,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s008,subject=aaaaavds,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s008,subject=aaaaavds,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s009,subject=aaaaavds,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s010,subject=aaaaavds,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s010,subject=aaaaavds,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s011,subject=aaaaavds,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s002,subject=aaaaavmz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s011,subject=aaaaavox,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s012,subject=aaaaavox,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s012,subject=aaaaavox,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s006,subject=aaaaavsb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s006,subject=aaaaavsb,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s006,subject=aaaaavsb,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=147,prefix=None,session=s010,subject=aaaaavwy,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2002,folder_number=000,prefix=None,session=s001,subject=aaaaaaab,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=031,prefix=None,session=s001,subject=aaaaaesq,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=040,prefix=None,session=s001,subject=aaaaagbf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=048,prefix=None,session=s001,subject=aaaaahey,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2006,folder_number=029,prefix=None,session=s002,subject=aaaaaekr,token_number=t006
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2006,folder_number=031,prefix=None,session=s002,subject=aaaaaeqh,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2008,folder_number=045,prefix=None,session=s002,subject=aaaaagtt,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2009,folder_number=054,prefix=None,session=s001,subject=aaaaaidi,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2009,folder_number=061,prefix=None,session=s003,subject=aaaaajax,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2010,folder_number=073,prefix=None,session=s003,subject=aaaaakvg,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2010,folder_number=073,prefix=None,session=s003,subject=aaaaakvg,token_number=t007
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=115,prefix=None,session=s002,subject=aaaaardk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=119,prefix=None,session=s003,subject=aaaaarsp,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=123,prefix=None,session=s004,subject=aaaaasiv,token_number=t002
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=123,prefix=None,session=s005,subject=aaaaasiv,token_number=t004
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=126,prefix=None,session=s004,subject=aaaaastl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=129,prefix=None,session=s001,subject=aaaaatdi,token_number=t000
+- reason: calibration signal on every channel in >= 50% of the windows (NONNEURAL)
+  timelines:
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2004,folder_number=012,prefix=None,session=s002,subject=aaaaabui,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2009,folder_number=063,prefix=None,session=s001,subject=aaaaajlv,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2010,folder_number=066,prefix=None,session=s002,subject=aaaaajwd,token_number=t009
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2010,folder_number=069,prefix=None,session=s001,subject=aaaaakhm,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2010,folder_number=070,prefix=None,session=s002,subject=aaaaakjr,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2010,folder_number=072,prefix=None,session=s002,subject=aaaaaksh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2010,folder_number=074,prefix=None,session=s001,subject=aaaaakyq,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2010,folder_number=074,prefix=None,session=s001,subject=aaaaakyx,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2011,folder_number=075,prefix=None,session=s002,subject=aaaaalga,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2012,folder_number=093,prefix=None,session=s003,subject=aaaaanuj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2012,folder_number=095,prefix=None,session=s002,subject=aaaaaodq,token_number=t011
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=098,prefix=None,session=s001,subject=aaaaaoqh,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=099,prefix=None,session=s001,subject=aaaaaose,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=103,prefix=None,session=s002,subject=aaaaapit,token_number=t009
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=104,prefix=None,session=s001,subject=aaaaapkn,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=107,prefix=None,session=s001,subject=aaaaapxt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=109,prefix=None,session=s002,subject=aaaaaqgb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=109,prefix=None,session=s009,subject=aaaaaqfx,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=109,prefix=None,session=s010,subject=aaaaaqfx,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=051,prefix=None,session=s003,subject=aaaaahpf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s003,subject=aaaaaitc,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s004,subject=aaaaaitc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=059,prefix=None,session=s005,subject=aaaaaivw,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=069,prefix=None,session=s003,subject=aaaaakfw,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=102,prefix=None,session=s002,subject=aaaaapee,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=102,prefix=None,session=s003,subject=aaaaapfi,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=108,prefix=None,session=s005,subject=aaaaaqan,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s001,subject=aaaaaqgp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s003,subject=aaaaaqdp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s011,subject=aaaaaqfx,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s011,subject=aaaaaqfx,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=109,prefix=None,session=s011,subject=aaaaaqfx,token_number=t012
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=110,prefix=None,session=s001,subject=aaaaaqhe,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=110,prefix=None,session=s001,subject=aaaaaqhv,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=110,prefix=None,session=s001,subject=aaaaaqik,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=110,prefix=None,session=s002,subject=aaaaaqkt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=110,prefix=None,session=s003,subject=aaaaaqki,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqky,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqmf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqmp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s002,subject=aaaaaqlc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s003,subject=aaaaaqnj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=112,prefix=None,session=s001,subject=aaaaaqpk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=112,prefix=None,session=s001,subject=aaaaaqry,token_number=t008
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s001,subject=aaaaaqtj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s001,subject=aaaaaqwa,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s002,subject=aaaaaqur,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s003,subject=aaaaaqur,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=113,prefix=None,session=s033,subject=aaaaaqtx,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=114,prefix=None,session=s001,subject=aaaaaqyv,token_number=t010
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=114,prefix=None,session=s001,subject=aaaaaqyv,token_number=t015
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=114,prefix=None,session=s001,subject=aaaaaqyv,token_number=t016
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=114,prefix=None,session=s001,subject=aaaaaqzs,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=114,prefix=None,session=s002,subject=aaaaaqxs,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s001,subject=aaaaarao,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=115,prefix=None,session=s001,subject=aaaaarci,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=116,prefix=None,session=s001,subject=aaaaargq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=116,prefix=None,session=s002,subject=aaaaaref,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=116,prefix=None,session=s003,subject=aaaaarfe,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=118,prefix=None,session=s002,subject=aaaaaror,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=119,prefix=None,session=s001,subject=aaaaarpu,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=119,prefix=None,session=s004,subject=aaaaarsc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=120,prefix=None,session=s001,subject=aaaaaruv,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=120,prefix=None,session=s001,subject=aaaaaruy,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=121,prefix=None,session=s001,subject=aaaaarxr,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=121,prefix=None,session=s001,subject=aaaaarya,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=121,prefix=None,session=s001,subject=aaaaaryp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=122,prefix=None,session=s006,subject=aaaaascj,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=122,prefix=None,session=s006,subject=aaaaascj,token_number=t009
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=122,prefix=None,session=s006,subject=aaaaasez,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=122,prefix=None,session=s006,subject=aaaaasez,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=125,prefix=None,session=s001,subject=aaaaasnz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=008,prefix=None,session=s006,subject=aaaaabfu,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=023,prefix=None,session=s007,subject=aaaaadlf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=028,prefix=None,session=s002,subject=aaaaaegl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=108,prefix=None,session=s002,subject=aaaaaqbi,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=122,prefix=None,session=s005,subject=aaaaasbx,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=122,prefix=None,session=s005,subject=aaaaasbx,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=123,prefix=None,session=s003,subject=aaaaasgd,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=125,prefix=None,session=s008,subject=aaaaaspe,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=126,prefix=None,session=s001,subject=aaaaasrf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=126,prefix=None,session=s002,subject=aaaaasqt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=127,prefix=None,session=s003,subject=aaaaasye,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=128,prefix=None,session=s001,subject=aaaaasys,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=128,prefix=None,session=s001,subject=aaaaasyz,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=128,prefix=None,session=s003,subject=aaaaaszh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=128,prefix=None,session=s003,subject=aaaaaszq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=129,prefix=None,session=s001,subject=aaaaatdd,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s001,subject=aaaaatgr,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s015,subject=aaaaatjh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=130,prefix=None,session=s022,subject=aaaaatjh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=131,prefix=None,session=s001,subject=aaaaatkn,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=131,prefix=None,session=s004,subject=aaaaatlk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=131,prefix=None,session=s004,subject=aaaaatlk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=131,prefix=None,session=s004,subject=aaaaatlk,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=131,prefix=None,session=s004,subject=aaaaatlk,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=134,prefix=None,session=s001,subject=aaaaatzf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2015,folder_number=134,prefix=None,session=s003,subject=aaaaatxg,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=008,prefix=None,session=s002,subject=aaaaabfa,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=008,prefix=None,session=s003,subject=aaaaabfa,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=042,prefix=None,session=s002,subject=aaaaaggr,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=043,prefix=None,session=s010,subject=aaaaagmn,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=053,prefix=None,session=s013,subject=aaaaahzp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=060,prefix=None,session=s005,subject=aaaaaixj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=107,prefix=None,session=s008,subject=aaaaapxq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=112,prefix=None,session=s002,subject=aaaaaqow,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=114,prefix=None,session=s005,subject=aaaaaqya,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=116,prefix=None,session=s061,subject=aaaaarfl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=122,prefix=None,session=s003,subject=aaaaasby,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=129,prefix=None,session=s002,subject=aaaaatcq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=132,prefix=None,session=s002,subject=aaaaatpt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=132,prefix=None,session=s010,subject=aaaaatpu,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=135,prefix=None,session=s001,subject=aaaaaubl,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=135,prefix=None,session=s001,subject=aaaaaucf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=135,prefix=None,session=s001,subject=aaaaaucx,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=135,prefix=None,session=s001,subject=aaaaaucy,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=135,prefix=None,session=s002,subject=aaaaauar,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=135,prefix=None,session=s012,subject=aaaaaucj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s001,subject=aaaaaueh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s001,subject=aaaaaugk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s001,subject=aaaaaugk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s001,subject=aaaaaugk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s001,subject=aaaaaugt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t006
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s002,subject=aaaaaugk,token_number=t008
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t005
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t008
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=136,prefix=None,session=s003,subject=aaaaaugk,token_number=t009
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s001,subject=aaaaauib,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s001,subject=aaaaaukp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s002,subject=aaaaauit,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s002,subject=aaaaauiz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s003,subject=aaaaauig,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s001,subject=aaaaaulb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s001,subject=aaaaaumj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s002,subject=aaaaaunm,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s002,subject=aaaaauom,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s003,subject=aaaaauls,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s005,subject=aaaaauky,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=138,prefix=None,session=s005,subject=aaaaaumk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=139,prefix=None,session=s001,subject=aaaaaupm,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=139,prefix=None,session=s001,subject=aaaaaurj,token_number=t011
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=139,prefix=None,session=s001,subject=aaaaaurt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=139,prefix=None,session=s001,subject=aaaaaurv,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=139,prefix=None,session=s002,subject=aaaaaure,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=140,prefix=None,session=s001,subject=aaaaautc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=140,prefix=None,session=s001,subject=aaaaauut,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=140,prefix=None,session=s001,subject=aaaaauvn,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=140,prefix=None,session=s001,subject=aaaaauvp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=140,prefix=None,session=s002,subject=aaaaausz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=140,prefix=None,session=s002,subject=aaaaauva,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s001,subject=aaaaauwu,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s001,subject=aaaaauyz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s001,subject=aaaaauzg,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s001,subject=aaaaauzp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s002,subject=aaaaauxj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s002,subject=aaaaauzh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=141,prefix=None,session=s005,subject=aaaaauxc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s002,subject=aaaaavbb,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s002,subject=aaaaavbb,token_number=t008
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s002,subject=aaaaavce,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s002,subject=aaaaavdh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s002,subject=aaaaavdi,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s003,subject=aaaaavbg,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=142,prefix=None,session=s004,subject=aaaaavds,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s001,subject=aaaaavew,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s001,subject=aaaaavfh,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s001,subject=aaaaavgq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s002,subject=aaaaavgt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s004,subject=aaaaavev,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s004,subject=aaaaavev,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=143,prefix=None,session=s004,subject=aaaaavev,token_number=t007
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=144,prefix=None,session=s001,subject=aaaaavjc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=144,prefix=None,session=s001,subject=aaaaavjd,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=144,prefix=None,session=s001,subject=aaaaavkf,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=144,prefix=None,session=s001,subject=aaaaavla,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=144,prefix=None,session=s002,subject=aaaaavit,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=144,prefix=None,session=s002,subject=aaaaavkz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s001,subject=aaaaavmk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s001,subject=aaaaavnb,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s001,subject=aaaaavnc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s001,subject=aaaaavnp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s001,subject=aaaaavom,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s002,subject=aaaaavmi,token_number=t011
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=145,prefix=None,session=s005,subject=aaaaavns,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s001,subject=aaaaavpu,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s001,subject=aaaaavrb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s001,subject=aaaaavsb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s001,subject=aaaaavsq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s002,subject=aaaaavpo,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s002,subject=aaaaavqf,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=146,prefix=None,session=s002,subject=aaaaavrg,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=147,prefix=None,session=s001,subject=aaaaavut,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=147,prefix=None,session=s001,subject=aaaaavws,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=147,prefix=None,session=s001,subject=aaaaavwv,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=147,prefix=None,session=s002,subject=aaaaavtl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=147,prefix=None,session=s002,subject=aaaaavtz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=148,prefix=None,session=s001,subject=aaaaavxk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=148,prefix=None,session=s001,subject=aaaaavxz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=148,prefix=None,session=s002,subject=aaaaavxj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=148,prefix=None,session=s010,subject=aaaaavya,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=148,prefix=None,session=s013,subject=aaaaavyy,token_number=t011
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=149,prefix=None,session=s001,subject=aaaaawdi,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=150,prefix=None,session=s001,subject=aaaaawfk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2017,folder_number=074,prefix=None,session=s004,subject=aaaaalbn,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2017,folder_number=127,prefix=None,session=s016,subject=aaaaasxl,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2017,folder_number=136,prefix=None,session=s002,subject=aaaaaufl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2017,folder_number=138,prefix=None,session=s002,subject=aaaaaumc,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=000,prefix=None,session=s002,subject=aaaaaabl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=000,prefix=None,session=s002,subject=aaaaaadl,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=000,prefix=None,session=s002,subject=aaaaaadl,token_number=t005
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=000,prefix=None,session=s002,subject=aaaaaadl,token_number=t007
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=000,prefix=None,session=s002,subject=aaaaaadl,token_number=t009
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=004,prefix=None,session=s002,subject=aaaaaaqn,token_number=t003
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=004,prefix=None,session=s002,subject=aaaaaaqn,token_number=t006
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=006,prefix=None,session=s001,subject=aaaaaazn,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=007,prefix=None,session=s002,subject=aaaaabci,token_number=t008
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=008,prefix=None,session=s001,subject=aaaaabft,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=008,prefix=None,session=s002,subject=aaaaabfq,token_number=t008
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=008,prefix=None,session=s002,subject=aaaaabfq,token_number=t024
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=008,prefix=None,session=s002,subject=aaaaabgr,token_number=t003
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2004,folder_number=028,prefix=None,session=s002,subject=aaaaaedt,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=025,prefix=None,session=s002,subject=aaaaaduv,token_number=t005
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=025,prefix=None,session=s002,subject=aaaaaduv,token_number=t006
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=025,prefix=None,session=s002,subject=aaaaaduv,token_number=t009
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=031,prefix=None,session=s002,subject=aaaaaesb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=032,prefix=None,session=s001,subject=aaaaaets,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=032,prefix=None,session=s001,subject=aaaaaeuc,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=034,prefix=None,session=s001,subject=aaaaafav,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2006,folder_number=036,prefix=None,session=s001,subject=aaaaafjq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=026,prefix=None,session=s003,subject=aaaaadyj,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=036,prefix=None,session=s002,subject=aaaaafjs,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=037,prefix=None,session=s001,subject=aaaaafok,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=038,prefix=None,session=s001,subject=aaaaafrz,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=040,prefix=None,session=s001,subject=aaaaafzn,token_number=t012
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=040,prefix=None,session=s001,subject=aaaaafzs,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=041,prefix=None,session=s001,subject=aaaaagen,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=042,prefix=None,session=s001,subject=aaaaagfr,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=042,prefix=None,session=s001,subject=aaaaagfr,token_number=t003
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=042,prefix=None,session=s001,subject=aaaaagfr,token_number=t004
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=043,prefix=None,session=s001,subject=aaaaagjw,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=043,prefix=None,session=s001,subject=aaaaagjw,token_number=t003
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2007,folder_number=044,prefix=None,session=s001,subject=aaaaagnj,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=013,prefix=None,session=s003,subject=aaaaacbb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=041,prefix=None,session=s003,subject=aaaaagdb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=044,prefix=None,session=s001,subject=aaaaagoq,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=044,prefix=None,session=s001,subject=aaaaagpw,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=044,prefix=None,session=s002,subject=aaaaagqq,token_number=t022
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=044,prefix=None,session=s002,subject=aaaaagqq,token_number=t027
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=046,prefix=None,session=s001,subject=aaaaagxq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=047,prefix=None,session=s001,subject=aaaaagzx,token_number=t003
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=047,prefix=None,session=s001,subject=aaaaagzx,token_number=t004
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=047,prefix=None,session=s001,subject=aaaaagzx,token_number=t005
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=049,prefix=None,session=s001,subject=aaaaahgw,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=051,prefix=None,session=s002,subject=aaaaahom,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=055,prefix=None,session=s001,subject=aaaaaifw,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=055,prefix=None,session=s001,subject=aaaaaifw,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2008,folder_number=055,prefix=None,session=s001,subject=aaaaaifw,token_number=t003
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2009,folder_number=023,prefix=None,session=s008,subject=aaaaadma,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2009,folder_number=023,prefix=None,session=s008,subject=aaaaadma,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2009,folder_number=054,prefix=None,session=s001,subject=aaaaaiau,token_number=t004
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2009,folder_number=057,prefix=None,session=s001,subject=aaaaainp,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2009,folder_number=061,prefix=None,session=s001,subject=aaaaajeb,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=055,prefix=None,session=s002,subject=aaaaaige,token_number=t039
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=055,prefix=None,session=s002,subject=aaaaaige,token_number=t051
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=066,prefix=None,session=s002,subject=aaaaajvq,token_number=t011
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=067,prefix=None,session=s001,subject=aaaaajyn,token_number=t001
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=067,prefix=None,session=s002,subject=aaaaakbl,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=070,prefix=None,session=s002,subject=aaaaaklz,token_number=t004
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2010,folder_number=071,prefix=None,session=s002,subject=aaaaakpj,token_number=t005
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2011,folder_number=079,prefix=None,session=s001,subject=aaaaaluj,token_number=t000
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2011,folder_number=080,prefix=None,session=s001,subject=aaaaalxe,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2004,folder_number=019,prefix=None,session=s002,subject=aaaaacxo,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2006,folder_number=029,prefix=None,session=s003,subject=aaaaaekr,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2006,folder_number=029,prefix=None,session=s004,subject=aaaaaekr,token_number=t003
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2007,folder_number=000,prefix=None,session=s006,subject=aaaaaaag,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2008,folder_number=039,prefix=None,session=s005,subject=aaaaafxd,token_number=t004
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2011,folder_number=070,prefix=None,session=s004,subject=aaaaakmx,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2011,folder_number=079,prefix=None,session=s001,subject=aaaaaluu,token_number=t007
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2011,folder_number=079,prefix=None,session=s002,subject=aaaaaluu,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2011,folder_number=079,prefix=None,session=s002,subject=aaaaaluu,token_number=t003
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2011,folder_number=079,prefix=None,session=s002,subject=aaaaaluu,token_number=t004
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=090,prefix=None,session=s005,subject=aaaaanju,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=114,prefix=None,session=s003,subject=aaaaaqxt,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=115,prefix=None,session=s006,subject=aaaaardk,token_number=t007
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=115,prefix=None,session=s006,subject=aaaaardk,token_number=t008
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=115,prefix=None,session=s006,subject=aaaaardk,token_number=t009
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=122,prefix=None,session=s002,subject=aaaaasco,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=122,prefix=None,session=s002,subject=aaaaasdq,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=122,prefix=None,session=s003,subject=aaaaasco,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=123,prefix=None,session=s001,subject=aaaaasgh,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=124,prefix=None,session=s006,subject=aaaaaskf,token_number=t009
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2014,folder_number=124,prefix=None,session=s007,subject=aaaaaskf,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=113,prefix=None,session=s012,subject=aaaaaqvx,token_number=t009
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=127,prefix=None,session=s003,subject=aaaaasvs,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=127,prefix=None,session=s003,subject=aaaaasvs,token_number=t008
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=127,prefix=None,session=s005,subject=aaaaasvs,token_number=t003
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=127,prefix=None,session=s007,subject=aaaaasvs,token_number=t004
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=127,prefix=None,session=s007,subject=aaaaasvs,token_number=t010
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=132,prefix=None,session=s001,subject=aaaaatpy,token_number=t000
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=133,prefix=None,session=s002,subject=aaaaatvh,token_number=t003
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2015,folder_number=134,prefix=None,session=s003,subject=aaaaatvq,token_number=t004
+- reason: dead files, amplifier blocking or independent bursts on every channel (NOISE)
+  timelines:
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2012,folder_number=085,prefix=None,session=s002,subject=aaaaamrk,token_number=t010
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=106,prefix=None,session=s002,subject=aaaaapup,token_number=t003
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2013,folder_number=106,prefix=None,session=s002,subject=aaaaapup,token_number=t004
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=091,prefix=None,session=s011,subject=aaaaanme,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=111,prefix=None,session=s001,subject=aaaaaqne,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2014,folder_number=132,prefix=None,session=s002,subject=aaaaatom,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s002,subject=aaaaaujk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s002,subject=aaaaaujk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s002,subject=aaaaaujk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s007,subject=aaaaaujk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s007,subject=aaaaaujk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s007,subject=aaaaaujk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s019,subject=aaaaaujk,token_number=t000
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s019,subject=aaaaaujk,token_number=t001
+  - Obeid2016Tueg:channel_configuration=01_tcp_ar,date=2016,folder_number=137,prefix=None,session=s019,subject=aaaaaujk,token_number=t002
+  - Obeid2016Tueg:channel_configuration=02_tcp_le,date=2003,folder_number=008,prefix=None,session=s001,subject=aaaaabfi,token_number=t001
+  - Obeid2016Tueg:channel_configuration=03_tcp_ar_a,date=2010,folder_number=007,prefix=None,session=s005,subject=aaaaabbm,token_number=t004
+Kahana2024Penn:
+- reason: BioSemi sessions at the amplifier rail; EGI sessions with the 20 Hz impedance sinusoid outside the breaks (CLIP)
+  timelines:
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=1,subject=LTP430,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=13,subject=LTP367,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=17,subject=LTP367,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=2,subject=LTP427,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=4,subject=LTP362,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=4,subject=LTP424,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=4,subject=LTP436,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=5,subject=LTP430,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=6,subject=LTP371,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=7,subject=LTP415,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=8,subject=LTP373,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=9,subject=LTP369,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.bdf,file_split=None,run=None,session=9,subject=LTP424,task=VFFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=14,subject=LTP064,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=6,subject=LTP293,task=ltpFR
+- reason: EGI sessions without aligned events, where the break crop cannot apply (NOISE, medium confidence)
+  timelines:
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=0,subject=LTP156,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=11,subject=LTP305,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=12,subject=LTP117,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=12,subject=LTP146,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=13,subject=LTP285,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=14,subject=LTP287,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=14,subject=LTP325,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=15,subject=LTP096,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=16,subject=LTP264,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=16,subject=LTP322,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=17,subject=LTP098,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=17,subject=LTP107,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=18,subject=LTP107,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=18,subject=LTP285,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=19,subject=LTP103,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=19,subject=LTP107,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=19,subject=LTP241,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=2,subject=LTP164,task=ltpFR
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=2,subject=LTP303,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=21,subject=LTP093,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=21,subject=LTP287,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=3,subject=LTP122,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=4,subject=LTP122,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=4,subject=LTP207,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=4,subject=LTP290,task=ltpFR2
+  - Kahana2024Penn:acquisition=None,extension=.edf,file_split=None,run=None,session=7,subject=LTP312,task=ltpFR2
+Ghassemi2018You:
+- reason: 71% mains pickup (NOISE)
+  query: subject in ['Ghassemi2018You/te06-0849']
+Interaxon2026Muse:
+- reason: mains at 49.6-49.9 Hz, missed by the 50 Hz notch (NOISE, medium confidence)
+  timelines:
+  - Interaxon2026Muse:session=ses-001,subject=sub-026
+  - Interaxon2026Muse:session=ses-001,subject=sub-099
+  - Interaxon2026Muse:session=ses-001,subject=sub-142
+  - Interaxon2026Muse:session=ses-001,subject=sub-147
+  - Interaxon2026Muse:session=ses-002,subject=sub-097
+  - Interaxon2026Muse:session=ses-002,subject=sub-175
+  - Interaxon2026Muse:session=ses-003,subject=sub-049
+  - Interaxon2026Muse:session=ses-003,subject=sub-099
+Mumtaz2018Machine:
+- reason: byte-identical copies of other subjects' files (DUP)
+  timelines:
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S10,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S11,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S12,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S17,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S2,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S29,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S3,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S30,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S30,task=eyeclosed,task_code=EC
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S30,task=eyesopen,task_code=EO
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S4,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=healthy,subject=H S7,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=major_depressive_disorder,subject=MDD S34,task=P300,task_code=TASK
+  - Mumtaz2018Machine:diagnosis=major_depressive_disorder,subject=MDD S34,task=eyeclosed,task_code=EC
+  - Mumtaz2018Machine:diagnosis=major_depressive_disorder,subject=MDD S34,task=eyesopen,task_code=EO
+VanDijk2022Two:
+- reason: a session re-exported at higher precision (DUP)
+  timelines:
+  - VanDijk2022Two:session=ses-2,subject=sub-87970565,task=task-restEC
+  - VanDijk2022Two:session=ses-2,subject=sub-87970565,task=task-restEO
+  - VanDijk2022Two:session=ses-3,subject=sub-87969529,task=task-restEC
+  - VanDijk2022Two:session=ses-3,subject=sub-87969529,task=task-restEO
+Sato2026Thousand:
+- reason: 'eego exports at 43-74 uV per step: constant, identical channels (FLAT)'
+  query: acquisition == 'eego'
+- reason: quantization noise only (FLAT)
+  timelines:
+  - Sato2026Thousand:acquisition=scarabeo,extension=.edf,file_split=None,run=03,session=20231220,subject=01,task=speechopen
+Wang2025PetitEeg:
+- reason: 31 of 64 channels dead (FLAT)
+  query: subject in ['Wang2025PetitEeg/sub-10', 'Wang2025PetitEeg/sub-11', 'Wang2025PetitEeg/sub-12', 'Wang2025PetitEeg/sub-13', 'Wang2025PetitEeg/sub-14', 'Wang2025PetitEeg/sub-22', 'Wang2025PetitEeg/sub-23', 'Wang2025PetitEeg/sub-24', 'Wang2025PetitEeg/sub-25']
+Kaya2018Large:
+- reason: bit-exact copy of HaLT/I/160628 (DUP)
+  timelines:
+  - Kaya2018Large:paradigm=NoMT,session=160628,subject=H
+Lin2025SomatomotorEeg:
+- reason: reference noise swamps the high bands (NOISE, medium confidence)
+  query: subject in ['Lin2025SomatomotorEeg/sm07']
+Ofner2019Attempted:
+- reason: 55-75 Hz power above alpha in all runs (NOISE, medium confidence)
+  query: subject in ['Ofner2019Attempted/5']
+Schwarz2020Analyzing:
+- reason: white-noise floor 12-80 Hz (NOISE, medium confidence)
+  query: subject in ['Schwarz2020Analyzing/19']
+Schalk2004Bci2000:
+- reason: high-frequency activity dominates all runs (NOISE, medium confidence)
+  query: subject in ['Schalk2004Bci2000/S032']
+Tangermann2012Review:
+- reason: common noise dominates (NOISE, medium confidence)
+  timelines:
+  - Tangermann2012Review:run=1,session=1test,subject=2
+  - Tangermann2012Review:run=2,session=1test,subject=2
+Acqualagna2013Gaze:
+- reason: 'run 1 is run 0 again: the BBCI file stores the recording twice (DUP)'
+  query: run == '1'
+Schaeff2012Exploring:
+- reason: 'run 1 is run 0 again: the BBCI file stores the recording twice (DUP)'
+  query: run == '1'
+Treder2011Gaze:
+- reason: 'run 1 is run 0 again: the BBCI file stores the recording twice (DUP)'
+  query: run == '1'
+Korczowski2019BrainBi2014A:
+- reason: residual 50 Hz holds 38-65% of the power (NOISE, medium confidence)
+  query: subject in ['Korczowski2019BrainBi2014A/1', 'Korczowski2019BrainBi2014A/6', 'Korczowski2019BrainBi2014A/8', 'Korczowski2019BrainBi2014A/44']
+Korczowski2019BrainBi2014B:
+- reason: residual 50 Hz holds 44% of the power (NOISE, medium confidence)
+  query: subject in ['Korczowski2019BrainBi2014B/7']
+Korczowski2019BrainBi2015B:
+- reason: 37% line power and saturated spans (NOISE, medium confidence)
+  timelines:
+  - Korczowski2019BrainBi2015B:run=1,session=0,subject=15
+Mishra2021Dataset:
+- reason: leftover 50 Hz noise (NOISE, medium confidence)
+  query: subject in ['Mishra2021Dataset/mit022', 'Mishra2021Dataset/mit017']
+Cavanagh2019Erps:
+- reason: 'overlapping epochs stored end to end: each sample 2-4.4 times, with steps every 4 or 9 s (DUP)'
+  all: true
+Cho2017Supporting:
+- reason: 'MOABB joins the 7 s trials: a break in every window (DISCONT)'
+  all: true
+Nakanishi2015Comparison:
+- reason: 'MOABB glues the 4.35 s trials with zero gaps: a step and a 0.39 s flat gap every 4.74 s (DISCONT)'
+  all: true
+Kappenman2021ErpLrp:
+- reason: the same flanker-task recordings as Kappenman2021ErpErn, bit for bit (DUP)
+  all: true
+Hinss2021Open:
+- reason: '250 Hz data declared 500 Hz by MOABB (time runs 2x) and no channel positions: until the loader is fixed (OTHER)'
+  all: true

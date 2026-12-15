@@ -121,7 +121,7 @@ python -m universal_brain.launch --devices eeg meg --size base --print  # show t
 python -m universal_brain.launch --grid scaling  # the released sizes
 ```
 
-A dataset whose study class is not installed is skipped (the public ones come with [NeuralFetch](https://github.com/facebookresearch/neuroai/tree/main/neuralfetch-repo)), and NeuralBench's test data are held out of pretraining.
+A dataset whose study class is not installed is skipped (the public ones come with [NeuralFetch](https://github.com/facebookresearch/neuroai/tree/main/neuralfetch-repo)), and NeuralBench's test data are held out of pretraining. `--exclusions` also leaves out the recordings that a per-dataset audit of the corpus found duplicated, broken or dominated by artifacts, listed with their reasons in [`universal_brain/configs/exclusions/`](https://github.com/facebookresearch/universal-brain/tree/main/universal_brain/configs/exclusions) (the released checkpoints were trained without it).
 
 <details>
 <summary><b>Settings</b>: folders, Slurm and W&B</summary>

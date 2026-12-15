@@ -1,0 +1,294 @@
+# Recordings left out of MEG pretraining: the per-dataset audit of the Universal Brain Model
+# Large corpus (Dec 2026). Each entry drops timelines of one study, by `query` (on the study
+# summary: its timeline keys, `subject` as <Study>/<id>, `timeline`) or by exact `timelines`.
+# `all: true` leaves the whole study out.
+Bel2026PetitListen:
+- reason: byte-identical to sub-32's run 01, with sub-32's header (DUP)
+  timelines:
+  - Bel2026PetitListen:run=01,session=01,subject=18,task=listen
+Habersetzer2025Megscans:
+- reason: breathing-locked magnetic artifact in all runs (NOISE, medium confidence)
+  query: subject in ['Habersetzer2025Megscans/19']
+Teichmann2022Nature:
+- reason: ~50% zero padding, which inflates the scaling of the real data (FLAT; crop the zeros instead once the loader does)
+  query: subject in ['Teichmann2022Nature/22', 'Teichmann2022Nature/24', 'Teichmann2022Nature/27']
+Pirrung2025Hypoactivation:
+- reason: broken recording, signal ~1000x normal (OTHER)
+  query: subject in ['Pirrung2025Hypoactivation/M87130775']
+- reason: excluded by the authors for a bad head transform (POS, medium confidence)
+  query: subject in ['Pirrung2025Hypoactivation/M87142864']
+Nugent2022NimhRest:
+- reason: 137 s zero tail (FLAT)
+  query: subject in ['Nugent2022NimhRest/ON84201']
+Ds003922:
+- reason: run 05 is the same file as run 03 (DUP)
+  timelines:
+  - Ds003922:acquisition=None,extension=.fif,file_split=None,run=05,session=01,subject=Mp150285,task=mcd
+Ds005261:
+- reason: slow artifact shared by all channels (NOISE, medium confidence)
+  timelines:
+  - Ds005261:acquisition=None,extension=.fif,file_split=01,run=02,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=01,run=03,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=01,run=04,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=13,task=gloups
+- reason: later split files are also read as the continuation of the first readable split (DUP)
+  timelines:
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=01,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=03,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=05,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=06,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=08,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=12,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=14,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=18,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=20,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=01,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=03,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=04,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=05,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=06,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=07,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=08,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=10,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=12,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=14,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=18,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=19,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=20,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=01,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=04,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=05,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=06,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=07,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=08,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=10,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=12,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=13,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=14,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=16,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=17,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=18,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=19,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=20,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=05,session=None,subject=03,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=05,session=None,subject=16,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=05,session=None,subject=17,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=07,session=None,subject=15,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=08,session=None,subject=15,task=gloups
+  - Ds005261:acquisition=None,extension=.fif,file_split=02,run=09,session=None,subject=15,task=gloups
+Ds003352:
+- reason: blocks of exact zeros (FLAT)
+  timelines:
+  - Ds003352:acquisition=None,extension=.fif,file_split=None,run=01,session=02,subject=5,task=ColorSpirals
+  - Ds003352:acquisition=None,extension=.fif,file_split=None,run=02,session=02,subject=5,task=ColorSpirals
+  - Ds003352:acquisition=None,extension=.fif,file_split=None,run=03,session=02,subject=5,task=ColorSpirals
+Ds004012:
+- reason: steps on all channels every ~2.5 s (DISCONT, medium confidence)
+  timelines:
+  - Ds004012:acquisition=None,extension=.fif,file_split=None,run=None,session=None,subject=21,task=stim01
+Ds008894:
+- reason: slow magnetic artifact 65x the study median (NOISE)
+  query: subject in ['Ds008894/113']
+Ds007870:
+- reason: split-02 is also read as the continuation of split-01 (DUP)
+  timelines:
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=01,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=02,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=03,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=04,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=05,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=06,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=07,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=08,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=09,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=10,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=11,task=Appleseed
+  - Ds007870:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=12,task=Appleseed
+Ds008725:
+- reason: later split files are also read as the continuation of the first readable split (DUP)
+  timelines:
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=02,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=03,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=18,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=22,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=29,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=30,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=49,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=51,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=52,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=53,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=55,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=56,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=57,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=62,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=63,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=66,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=67,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=1,subject=69,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=03,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=11,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=18,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=22,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=30,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=35,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=39,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=49,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=51,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=55,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=56,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=57,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=62,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=63,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=65,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=66,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=67,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=02,run=None,session=2,subject=69,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=02,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=03,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=18,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=22,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=29,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=30,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=49,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=51,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=52,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=53,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=55,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=56,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=57,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=62,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=63,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=66,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=67,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=1,subject=69,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=02,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=03,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=11,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=18,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=22,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=30,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=35,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=39,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=49,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=51,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=55,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=56,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=57,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=62,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=63,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=65,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=66,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=67,task=objectviewing
+  - Ds008725:acquisition=None,extension=.fif,file_split=03,run=None,session=2,subject=69,task=objectviewing
+Ds008017:
+- reason: later split files are also read as the continuation of the first readable split (DUP)
+  timelines:
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=01,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=02,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=03,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=04,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=05,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=07,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=08,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=09,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=10,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=11,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=12,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=13,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=14,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=01,session=None,subject=15,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=01,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=02,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=03,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=04,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=05,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=06,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=07,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=08,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=09,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=10,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=11,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=12,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=13,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=14,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=02,session=None,subject=15,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=01,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=02,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=03,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=04,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=05,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=06,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=07,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=08,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=09,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=10,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=11,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=12,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=13,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=14,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=03,session=None,subject=15,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=01,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=02,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=03,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=04,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=05,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=06,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=07,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=08,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=09,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=10,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=11,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=12,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=13,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=14,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=04,session=None,subject=15,task=asrt
+  - Ds008017:acquisition=None,extension=.fif,file_split=02,run=None,session=None,subject=14,task=practice
+Ds005241:
+- reason: later split files are also read as the continuation of the first readable split (DUP)
+  timelines:
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0394,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0421,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0446,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0468,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0484,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0495,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0502,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0503,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0508,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0509,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0512,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0513,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0516,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0517,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0518,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0519,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0520,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0521,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0522,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0523,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0524,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=01,subject=A0525,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0394,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0421,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0446,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0468,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0484,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0495,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0502,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0503,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0508,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0509,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0512,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0513,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0516,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0517,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0518,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0520,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0521,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0522,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0524,task=lexicaldecision
+  - Ds005241:acquisition=None,extension=.fif,file_split=02,run=None,session=02,subject=A0525,task=lexicaldecision

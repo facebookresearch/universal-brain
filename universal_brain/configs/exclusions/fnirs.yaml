@@ -1,0 +1,141 @@
+# Recordings left out of fNIRS pretraining: the per-dataset audit of the Universal Brain Model
+# Large corpus (Dec 2026). Each entry drops timelines of one study, by `query` (on the study
+# summary: its timeline keys, `subject` as <Study>/<id>, `timeline`) or by exact `timelines`.
+# `all: true` leaves the whole study out.
+Nm000733:
+- reason: byte-identical copy of Nm000920, the original release (DUP)
+  all: true
+Nm000935:
+- reason: dark from start to end (FLAT)
+  timelines:
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=1,session=None,subject=44,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=5,session=None,subject=55,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=6,session=None,subject=55,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=7,session=None,subject=55,task=hypoglycemia
+- reason: 50-65% junk pairs (NOISE, medium confidence)
+  timelines:
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=1,session=None,subject=59,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=16,session=None,subject=49,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=2,session=None,subject=56,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=3,session=None,subject=55,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=3,session=None,subject=56,task=hypoglycemia
+  - Nm000935:acquisition=m,extension=.snirf,file_split=None,run=4,session=None,subject=55,task=hypoglycemia
+Nm000715:
+- reason: more than half the pairs without scalp coupling (NOISE, medium confidence)
+  timelines:
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=0PT,subject=tESsubS2,task=ShortTermtESPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=1,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=1,subject=S3,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=1,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=10,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=10,subject=S3,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=10,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=11,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=11,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=12,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=1BS1,subject=tESsubS2,task=ShortTermtESPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=2,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=2,subject=S3,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=2,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=2S,subject=tESsubS2,task=ShortTermtESPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=2T,subject=tESsubS3,task=ShortTermtESPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=3,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=3BS2,subject=tESsubS2,task=ShortTermtESPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=4,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=4,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=4T,subject=tESsubS2,task=ShortTermtESPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=5,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=5,subject=S3,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=5,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=6,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=6,subject=S3,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=6,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=7,subject=S3,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=7,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=8,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=8,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=9,subject=S2,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=9,subject=S4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=R11,task=ExpNovPatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=Retention,subject=C4,task=LearningCurvePatternCutting
+  - Nm000715:acquisition=None,extension=.snirf,file_split=None,run=None,session=Transfer,subject=S4,task=LearningCurvePatternCutting
+Nm000887:
+- reason: more than 50% flat tokens (one NaN sample zeroes a channel) (FLAT)
+  timelines:
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p004,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p022,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p062,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p063,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p067,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p073,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p079,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p079,task=video
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p100,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p101,task=play
+  - Nm000887:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=p107,task=play
+Nm000775:
+- reason: infants the authors marked Discarded (SUBJ)
+  query: subject in ['Nm000775/4310', 'Nm000775/4348', 'Nm000775/4350', 'Nm000775/4550', 'Nm000775/4637']
+Nm000668:
+- reason: 58-70% noise pairs (NOISE, medium confidence)
+  timelines:
+  - Nm000668:acquisition=None,extension=.snirf,file_split=None,run=1,session=01,subject=01,task=finger
+  - Nm000668:acquisition=None,extension=.snirf,file_split=None,run=1,session=01,subject=05,task=ball
+  - Nm000668:acquisition=None,extension=.snirf,file_split=None,run=1,session=01,subject=05,task=finger
+Nm000663:
+- reason: pure white noise on both measures (NOISE, medium confidence)
+  query: subject in ['Nm000663/306', 'Nm000663/308']
+Nm000690:
+- reason: excluded by the authors for poor signal connectivity (>20% of channels failing their signal criteria) (SUBJ)
+  query: subject in ['Nm000690/05', 'Nm000690/08', 'Nm000690/09', 'Nm000690/13', 'Nm000690/14', 'Nm000690/22']
+Satish2026Subjective:
+- reason: noise-dominated (NOISE, medium confidence)
+  query: subject in ['Satish2026Subjective/109']
+Ds004541:
+- reason: 50-100% of the pairs without scalp coupling (NOISE)
+  timelines:
+  - Ds004541:acquisition=None,extension=.snirf,file_split=None,run=None,session=01,subject=02,task=anesthesia
+  - Ds004541:acquisition=None,extension=.snirf,file_split=None,run=None,session=01,subject=03,task=anesthesia
+  - Ds004541:acquisition=None,extension=.snirf,file_split=None,run=None,session=01,subject=04,task=anesthesia
+  - Ds004541:acquisition=None,extension=.snirf,file_split=None,run=None,session=01,subject=07,task=anesthesia
+  - Ds004541:acquisition=None,extension=.snirf,file_split=None,run=None,session=01,subject=08,task=anesthesia
+  - Ds004541:acquisition=None,extension=.snirf,file_split=None,run=None,session=02,subject=11,task=anesthesia
+Nm000655:
+- reason: saturated detectors / dark-noise floor (FLAT)
+  timelines:
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=1,session=None,subject=01,task=CONDITION3UN
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=2,session=None,subject=01,task=CONDITION3UN
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=01,task=BASELINE
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=01,task=CONDITION1UC
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=01,task=CONDITION2U
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=04,task=BASELINE
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=04,task=CONDITION1UC
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=04,task=CONDITION2UN
+  - Nm000655:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=04,task=CONDITION3U
+Nm000920:
+- reason: 62-100% of the channels with poor contact (NOISE, medium confidence)
+  timelines:
+  - Nm000920:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=34,task=rest
+  - Nm000920:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=38,task=rest
+  - Nm000920:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=40,task=rest
+  - Nm000920:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=49,task=rest
+  - Nm000920:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=51,task=rest
+Nm000932:
+- reason: 52-90% of the channels with poor contact (NOISE, medium confidence)
+  timelines:
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=101,task=rest
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=86,task=rest
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=91,task=rest
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=94,task=rest
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=95,task=rest
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=96,task=rest
+  - Nm000932:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=99,task=rest
+Ds005929:
+- reason: 57% poor contact (NOISE, medium confidence)
+  timelines:
+  - Ds005929:acquisition=None,extension=.snirf,file_split=None,run=01,session=1,subject=6023,task=MA
+Nm000743:
+- reason: 'raw intensities not physical: HbO = HbR (OTHER, medium confidence)'
+  timelines:
+  - Nm000743:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=2342b,task=ShapeOrder
+  - Nm000743:acquisition=None,extension=.snirf,file_split=None,run=None,session=None,subject=3788a,task=ShapeOrder
