@@ -96,7 +96,7 @@ embedding = tokens.mean(dim=1)  # one vector per window, e.g. for a linear probe
 |:--|:--|:--|:--|:--|:--|:--|
 | EEG | 200 Hz | band-pass 0.1–75 Hz, notch 50 and 60 Hz | robust scaling per channel, clipped at ±20 | 8 s | 0.5 s of a channel | 3D position in MNI305, metres |
 | MEG (magnetometers, gradiometers) | 200 Hz | as EEG | as EEG | 8 s | 0.5 s of a sensor | MNI305 position (3), direction (3), one-hot magnetometer / gradiometer (2) |
-| iEEG (sEEG, ECoG, DBS) | 500 Hz | band-pass 0.1–200 Hz, notch 50 and 60 Hz | as EEG | 8 s | 0.5 s of a contact | 3D position in the head frame, metres × 4.348; region and type optional |
+| iEEG (sEEG, ECoG, DBS) | 500 Hz | band-pass 0.1–200 Hz, notch 50 and 60 Hz | as EEG | 8 s | 0.5 s of a contact | 3D position in MNI, metres × 4.348; region and type optional |
 | fMRI | 1 Hz | detrended | z-scored per grayordinate | 16 s, from 5 s after the stimulus window | 2 s of a Glasser parcel (or subcortical structure) | the 91k fs_LR CIFTI grayordinates, in standard order |
 | fNIRS (each pair's HbO and HbR as consecutive channels) | 5 Hz | band-pass 0.01–0.5 Hz | robust scaling, clipped at ±5 | 16 s, from 5 s after the stimulus window | 2 s of a source–detector pair | MNI305 position of the pair's midpoint, metres; region and type optional; pairs closer than 15 mm dropped |
 | Stimulus | 20 Hz | – | – | the brain window's | 50 ms | 5,120 features: Llama-3.2-3B (3,072), w2v-BERT 2.0 (1,024), DINOv2-large (1,024) |
