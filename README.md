@@ -101,6 +101,8 @@ embedding = tokens.mean(dim=1)  # one vector per window, e.g. for a linear probe
 | fNIRS (each pair's HbO and HbR as consecutive channels) | 5 Hz | band-pass 0.01–0.5 Hz | robust scaling, clipped at ±5 | 16 s, from 5 s after the stimulus window | 2 s of a source–detector pair | MNI305 position of the pair's midpoint, metres; region and type optional; pairs closer than 15 mm dropped |
 | Stimulus | 20 Hz | – | – | the brain window's | 50 ms | 5,120 features: Llama-3.2-3B (3,072), w2v-BERT 2.0 (1,024), DINOv2-large (1,024) |
 
+For fNIRS files, `load_processor` takes the optode positions to be in MNE's head frame and moves them to MNI305; pass `fnirs_frame="mni"` if they are in MNI305 already, as 10-05 template positions are.
+
 </details>
 
 ## Evaluate on NeuralBench

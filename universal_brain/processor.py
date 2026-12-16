@@ -19,6 +19,7 @@ from .checkpoints import Device, Size, resolve
 __all__ = ["Processor", "load_processor"]
 
 STUDY = "universal_brain.processor"
+FnirsFrame = tp.Literal["head", "mni"]
 
 
 class Processor:
@@ -35,19 +36,32 @@ class Processor:
         self.positions = positions
 
     @classmethod
-    def from_tokenizer(cls, tokenizer: tp.Mapping[str, tp.Any]) -> "Processor":
+    def from_tokenizer(
+        cls, tokenizer: tp.Mapping[str, tp.Any], *, fnirs_frame: FnirsFrame = "head"
+    ) -> "Processor":
         """The processor of a tokenizer config (``brain_model_config.tokenizers.<device>``),
-        which keeps each preprocessed recording in memory."""
+        which keeps each preprocessed recording in memory. ``fnirs_frame`` is the frame
+        of the optode positions in the fNIRS files: ``"head"``, MNE's head frame, moved
+        to MNI305, or ``"mni"``, MNI305 already (as the 10-05 template positions of
+        MNE's ``colin27_1005``), kept as they are."""
+        frame_names = tp.get_args(FnirsFrame)
+        if fnirs_frame not in frame_names:
+            raise ValueError(
+                f"fnirs_frame must be one of {', '.join(frame_names)}; got {fnirs_frame!r}"
+            )
         extractor = dict(tokenizer["extractor"], infra={"keep_in_ram": True})
         neuro = ns.extractors.BaseExtractor.model_validate(extractor)
         position = tokenizer["patchifiers"]["space"].get("position_extractor")
+        if fnirs_frame != "head" and "frames" not in (position or {}):
+            raise ValueError(f"fnirs_frame={fnirs_frame!r} applies to fNIRS only")
         if position is None:
             return cls(neuro, None)
         position = {k: v for k, v in position.items() if k != "neuro"}
         position["infra"] = {"keep_in_ram": True}
-        if "frames" in position:  # fNIRS: optodes in MNE's head frame
+        if "frames" in position:  # fNIRS
             frames = position["frames"]
-            position["frames"] = {**frames, "head": [*frames.get("head", []), STUDY]}
+            studies = [*frames.get(fnirs_frame, []), STUDY]
+            position["frames"] = {**frames, fnirs_frame: studies}
         return cls(
             neuro, ns.extractors.BaseExtractor.model_validate(position).build(neuro)
         )
@@ -104,10 +118,15 @@ class Processor:
 
 
 def load_processor(
-    model: Size | str | Path, *, device: Device, revision: str | None = None
+    model: Size | str | Path,
+    *,
+    device: Device,
+    revision: str | None = None,
+    fnirs_frame: FnirsFrame = "head",
 ) -> Processor:
     """The :class:`Processor` of the encoder that :func:`~.load_encoder` loads with the
-    same arguments."""
+    same arguments; ``fnirs_frame``: the frame of the optode positions in the fNIRS files
+    (:meth:`Processor.from_tokenizer`)."""
     checkpoint, config = resolve(model, revision)
     if config is None:
         experiment = encoder.read_release_config(checkpoint)
@@ -115,5 +134,5 @@ def load_processor(
         experiment = encoder.upgrade_config(encoder.read_config(config))
     tokenizers = experiment["brain_model_config"]["tokenizers"]
     return Processor.from_tokenizer(
-        tokenizers[encoder.neuro_modality(tokenizers, device)]
+        tokenizers[encoder.neuro_modality(tokenizers, device)], fnirs_frame=fnirs_frame
     )
