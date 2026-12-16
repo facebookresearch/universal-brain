@@ -31,15 +31,17 @@ def _short_recording_error(error: ValueError) -> ValueError | None:
     ``None`` when ``error`` is not that failure. The extractor's message points at
     ``on_filter_too_long``, an option ``Processor`` does not expose; what the caller
     can act on is the minimum duration (for EEG and MEG the 0.1 Hz highpass needs a
-    33 s FIR, so the recording must be longer than 33 s)."""
+    33 s FIR, so the longest contiguous segment must be longer than 33 s, not just
+    the total recording duration)."""
     match = _FILTER_TOO_LONG.search(str(error))
     if match is None:
         return None
     return ValueError(
         f"Recording is too short to preprocess: its longest contiguous segment is "
         f"{match['segment']} s, but the {match['filter']} s filter used in "
-        f"pretraining needs a recording longer than {match['filter']} s "
-        f"(EEG and MEG recordings must be longer than 33 s). "
+        f"pretraining needs a longest contiguous segment longer than "
+        f"{match['filter']} s (for EEG and MEG, the longest contiguous segment "
+        f"must be longer than 33 s, not just the total recording duration). "
         f"Original error: {error}"
     )
 

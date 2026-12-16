@@ -85,7 +85,7 @@ embedding = tokens.mean(dim=1)  # one vector per window, e.g. for a linear probe
 
 `device` is `"eeg"`, `"meg"`, `"ieeg"`, `"fnirs"` or `"fmri"`, and the model a released size, `"xtiny"`, `"tiny"`, `"small"` or `"base"` (`revision=` pins a Hub revision), or the path of a local checkpoint: a downloaded release or one of your pretraining runs.
 
-EEG and MEG recordings must be longer than 33 s: the 0.1 Hz highpass used in pretraining is a 33 s FIR filter, so a shorter recording (for example a single trial stored per file) is rejected rather than dominated by edge artifacts, even when the requested window is only 8 s.
+The longest contiguous segment of an EEG or MEG recording must be longer than 33 s (the total duration is not enough if the recording is split into shorter segments): the 0.1 Hz highpass used in pretraining is a 33 s FIR filter, so a recording whose longest contiguous segment is shorter (for example a single trial stored per file) is rejected rather than dominated by edge artifacts, even when the requested window is only 8 s.
 
 <details>
 <summary><b>Expected inputs</b>: to pass tensors without <code>load_processor</code></summary>

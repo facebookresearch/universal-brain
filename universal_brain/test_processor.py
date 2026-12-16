@@ -38,7 +38,8 @@ def test_short_recording_error_names_the_minimum_duration() -> None:
     assert error is not None
     assert "too short" in str(error)
     assert "20.0 s" in str(error)
-    assert "longer than 33 s" in str(error)
+    assert "longest contiguous segment must be longer than 33 s" in str(error)
+    assert "not just the total recording duration" in str(error)
     assert _short_recording_error(ValueError("unrelated")) is None
 
 
