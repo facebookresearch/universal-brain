@@ -36,5 +36,5 @@ def test_processor_rejects_non_finite_channels() -> None:
     raw = mne.io.RawArray(signal, info, verbose=False).set_montage("colin27_1020")
     tokenizer = launch.build_config(["eeg"], size="xtiny")["brain_model_config"]
     processor = Processor.from_tokenizer(tokenizer["tokenizers"]["eeg"])
-    with pytest.raises(ValueError, match=r"channel\(s\) \[2\]"):
+    with pytest.raises(ValueError, match=r"rows \[2\] of x"):
         processor(raw, starts=[50.0], duration=8.0)

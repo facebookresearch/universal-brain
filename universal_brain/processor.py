@@ -102,7 +102,7 @@ class Processor:
                 channels = torch.where(~torch.isfinite(x).all(dim=(0, 2)))[0].tolist()
                 if channels:
                     raise ValueError(
-                        f"Non-finite samples in channel(s) {channels} of the recording; "
+                        f"Non-finite samples in rows {channels} of x; "
                         "fix those channels or drop them before processing"
                     )
             inputs = {"x": x.float()}
